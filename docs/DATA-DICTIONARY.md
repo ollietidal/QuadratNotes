@@ -141,7 +141,10 @@ random points and fixed points. In GeoJSON each feature has a `feature_type`: `q
 Photos are named `site_date_Qnn_n.jpg` and listed in `photo_files`. They are resized to at most 1600 px when taken.
 In the zip export, each photo carries its quadrat's details as standard EXIF: GPS position and accuracy (if the
 quadrat has a position), the time it was recorded (`DateTimeOriginal`, with time-zone offset) and a description
-with the species list, site and quadrat ID. Photo tools and the iNaturalist web uploader can read these.
+with the species list, seagrass cover (seagrass surveys), site, quadrat number and ID, quadrat size and habitat
+(or custom survey name), for example: `Zostera marina. Seagrass cover 45%. Wilcove meadow, quadrat 3 (wilcove-meadow-2024-06-12-Q03),
+50 x 50 cm quadrat (0.25 m2), seagrass survey. Recorded with QuadratNotes.` The surveyor's name is not written into photos. Photo tools and the iNaturalist web uploader can read these. For seagrass, the app suggests uploading photos to
+SeagrassSpotter (Project Seagrass) as sightings.
 Backups keep the photos exactly as stored.
 
 ## Darwin Core archive (More formats → Download for OBIS / GBIF)

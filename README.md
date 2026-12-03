@@ -58,8 +58,9 @@ and files are flagged in [CHANGELOG.md](CHANGELOG.md).
   conditions and habitat details. The species table has one row per species per quadrat, with
   cover, layer, counts, shoots and canopy heights as recorded. Join them in R on `quadrat_id`.
 - Photos, named by site, date and quadrat, in a zip with the tables. Each photo carries its
-  quadrat's location, time and species list (EXIF), so it can be dragged straight into the
-  iNaturalist web uploader.
+  quadrat's location, time and species list (EXIF). Seagrass photos can go to
+  [SeagrassSpotter](https://seagrassspotter.org/) (Project Seagrass); other wildlife photos can be
+  dragged straight into the iNaturalist web uploader.
 - Map files: GeoJSON (QGIS, ArcGIS, R) and KML (Google Earth), including the survey area,
   random points and fixed points if used.
 - Points tables: `_random_points.csv` and `_fixed_points.csv`, with each point's status, skip

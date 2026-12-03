@@ -1479,7 +1479,8 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   <label class="check"><input type="checkbox" id="dwc-names"> Include surveyor names in the records</label>
   </div>
   <h3 class="mf-head">Photo records</h3>
-  <p class="hint share-note" id="inat-hint"><a href="https://www.inaturalist.org/" target="_blank" rel="noopener">iNaturalist</a> is a free community where people share photos of wildlife and help each other identify them. Records the community agrees on are shared with GBIF. Photos in the data and photos zip are already set up for it: each carries its quadrat's location, time and species list, so the <a href="https://www.inaturalist.org/observations/upload" target="_blank" rel="noopener">iNaturalist uploader</a> fills in the place and date. Add one organism per observation, and tick Captive / cultivated for planted seagrass.</p>
+  <p class="hint share-note" id="ss-hint"><strong>Seagrass photos:</strong> we suggest <a href="https://seagrassspotter.org/" target="_blank" rel="noopener">SeagrassSpotter</a>, run by the charity Project Seagrass. Your sightings go straight into seagrass mapping and research. Upload photos as sightings on the <a href="https://seagrassspotter.org/sightings/upload" target="_blank" rel="noopener">SeagrassSpotter upload page</a>; each photo in the data and photos zip carries its quadrat's location and time, so you can check the place and date as you go. SeagrassSpotter records are also shared with OBIS, so choose one route for a survey's seagrass: SeagrassSpotter, or the Darwin Core file above, not both.</p>
+  <p class="hint share-note" id="inat-hint"><strong>Other wildlife:</strong> <a href="https://www.inaturalist.org/" target="_blank" rel="noopener">iNaturalist</a> is a free community where people share photos of wildlife and help each other identify them. Records the community agrees on are shared with GBIF. Photos in the data and photos zip are already set up for it: each carries its quadrat's location, time and species list, so the <a href="https://www.inaturalist.org/observations/upload" target="_blank" rel="noopener">iNaturalist uploader</a> fills in the place and date. Add one organism per observation, and tick Captive / cultivated for planted seagrass.</p>
   </div>
   </details>
 
@@ -1547,7 +1548,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.19.4",
+  version: "0.19.5",
   supportUrl: "https://ko-fi.com/quadratnotes",    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
   // Web3Forms access key for the feedback form (from web3forms.com, sent to contactEmail; it is safe to be public).
@@ -2807,7 +2808,7 @@ const APP_CONFIG = {
 
   /* ---------- Photo details for exported photos ----------
      Photos are shrunk when added, which drops the camera's own details. On export, each photo gets
-     its quadrat's position, time and species written back in as standard EXIF (GPS, DateTimeOriginal,
+     its quadrat's position, time, species, quadrat size and habitat written back in as standard EXIF (GPS, DateTimeOriginal,
      ImageDescription), so photo tools and iNaturalist's uploader can read them. Stored photos are
      not changed. */
   function exifTiff(meta) {
@@ -2953,7 +2954,9 @@ const APP_CONFIG = {
         photoFiles.filter(f => f.q === q).forEach(f => {
           const sp = tx.filter(t => sg || isPresent(t)).map(t => t.name).filter(Boolean);
           f.meta = { lat: q.lat, lon: q.lon, acc: q.acc, when: q.recordedAt ? new Date(q.recordedAt) : null,
-            desc: (sp.length ? sp.join(", ") + ". " : "") + s.site + ", quadrat " + q.quadrat + " (" + qid + "). Recorded with QuadratNotes." };
+            desc: (sp.length ? sp.join(", ") + ". " : "") + (sg && q.cover != null ? "Seagrass cover " + q.cover + "%. " : "") +
+              s.site + ", quadrat " + q.quadrat + " (" + qid + ")" + (s.quadratSideCm ? ", " + sizeLabel(s).replace("×", "x") + " quadrat" + (area ? " (" + area + " m2)" : "") : "") +
+              ", " + (cu && tpl ? tpl.name : HABITAT_NAME[hab].toLowerCase()) + " survey. Recorded with QuadratNotes." };
           delete f.q;
         });
         const vh = q.vegHeights || [];

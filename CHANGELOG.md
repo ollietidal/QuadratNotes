@@ -5,6 +5,17 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.19.5 (3 Dec 2026)
+- Privacy notice: ICO registration number (ZC309534) added and the data controller's full registered name
+  given. No change to how data is handled.
+- Photo records (Export → More formats): SeagrassSpotter, run by Project Seagrass, is now the suggested
+  home for seagrass photos, with a link to its upload page and a note to use it or the Darwin Core file
+  for a survey's seagrass, not both (both reach OBIS); iNaturalist stays for other wildlife. Help
+  guide, README and data dictionary updated.
+- **Export change:** each exported photo's description (EXIF ImageDescription) now also gives the quadrat
+  size and habitat (or custom survey name), and seagrass cover for seagrass surveys. Photo file names,
+  tables and other files are unchanged.
+
 ## 0.19.4 (24 Nov 2026)
 - Appearance choice in About: Automatic (follows the phone), Light or Dark, remembered on the phone.
 - The survey setup screen shows the habitat's badge beside its heading. Help guide updated. No change to exports.
