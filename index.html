@@ -124,11 +124,13 @@ textarea { min-height: 88px; resize: vertical; }
 }
 .btn-primary { background: var(--green); border-color: var(--green); color: var(--green-ink); }
 .btn-wide { width: 100%; }
-.btn-small { min-height: 40px; padding: 6px 12px; font-size: .95rem; }
+.btn-small { min-height: 44px; padding: 6px 12px; font-size: .95rem; }
 .btn-danger { border-color: var(--tape); color: var(--tape); }
 .btn-danger.armed { background: var(--tape); color: var(--surface); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.linkish { background: none; border: 0; padding: 4px; text-decoration: underline; color: var(--ink); cursor: pointer; font-weight: 700; }
+.linkish { background: none; border: 0; padding: 4px; text-decoration: underline; color: var(--ink); cursor: pointer; font-weight: 700; position: relative; }
+/* Text buttons look small but get an invisible touch area at least 44 px tall (Apple's minimum), centred on the text */
+.linkish::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 100%; min-height: 44px; transform: translateY(-50%); }
 
 /* Segmented choices */
 .seg { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1548,7 +1550,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.19.5",
+  version: "0.19.6",
   supportUrl: "https://ko-fi.com/quadratnotes",    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
   // Web3Forms access key for the feedback form (from web3forms.com, sent to contactEmail; it is safe to be public).

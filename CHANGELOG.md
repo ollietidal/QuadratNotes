@@ -5,6 +5,12 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.19.6 (5 Dec 2026)
+- Bigger touch areas: small buttons (such as Surveys) are now at least 44 px tall, and text buttons such as
+  "Choose a different habitat" have an invisible touch area at least 44 px tall. Nothing looks different.
+- Issue forms for bug reports and feature requests on GitHub (`.github/ISSUE_TEMPLATE/`), as described in
+  CONTRIBUTING.md. No change to exports.
+
 ## 0.19.5 (3 Dec 2026)
 - Privacy notice: ICO registration number (ZC309534) added and the data controller's full registered name
   given. No change to how data is handled.
