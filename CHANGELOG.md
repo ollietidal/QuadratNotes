@@ -5,6 +5,12 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.19.7 (6 Dec 2026)
+- The screen stays on while GPS is in use (recording, drawing or walking an area, following the arrow to a point,
+  marking a fixed point), so the phone doesn't lock mid-walk or during GPS averaging. It switches off when you
+  leave those screens. Uses the Screen Wake Lock API (iOS 16.4+, Android Chrome); older phones are unaffected.
+  Help guide updated. No change to exports.
+
 ## 0.19.6 (5 Dec 2026)
 - Bigger touch areas: small buttons (such as Surveys) are now at least 44 px tall, and text buttons such as
   "Choose a different habitat" have an invisible touch area at least 44 px tall. Nothing looks different.

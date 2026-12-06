@@ -1550,7 +1550,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.19.6",
+  version: "0.19.7",
   supportUrl: "https://ko-fi.com/quadratnotes",    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
   // Web3Forms access key for the feedback form (from web3forms.com, sent to contactEmail; it is safe to be public).
@@ -1706,9 +1706,30 @@ const APP_CONFIG = {
     if (view === "home") renderHome();
     $(".top").classList.toggle("hidden", view === "home");
     if (view === "record" || view === "plan" || view === "fixed") startGps(); else stopGps();
+    keepAwake(view === "record" || view === "plan" || view === "fixed");
     if (view === "record") renderNav();
     window.scrollTo(0, 0);
   }
+  // Keep the screen on while GPS is in use (recording, drawing or walking an area, finding or marking points),
+  // so the phone doesn't lock mid-walk or during GPS averaging. Uses the Screen Wake Lock API where the
+  // browser has it (iOS 16.4+, Android Chrome); elsewhere it quietly does nothing.
+  let wakeLock = null, wantAwake = false;
+  async function keepAwake(on) {
+    wantAwake = on;
+    if (!("wakeLock" in navigator)) return;
+    try {
+      if (on && !wakeLock && document.visibilityState === "visible") {
+        const lock = await navigator.wakeLock.request("screen");
+        if (!wantAwake) { lock.release().catch(() => {}); return; }
+        wakeLock = lock;
+        lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+      } else if (!on && wakeLock) {
+        const lock = wakeLock; wakeLock = null; await lock.release();
+      }
+    } catch (e) { wakeLock = null; }
+  }
+  // The browser drops the lock when the app goes into the background; take it again on return.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && wantAwake) keepAwake(true); });
   $$(".tabs button").forEach(b => b.addEventListener("click", () => {
     if (!state.session && b.dataset.tab !== "export" && b.dataset.tab !== "home" && b.dataset.tab !== "data") { show("survey"); toast("Start a survey first"); return; }
     show(b.dataset.tab);
