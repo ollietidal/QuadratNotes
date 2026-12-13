@@ -5,6 +5,16 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.20.1 (13 December 2026)
+
+- Fix: sharing a photo failed on iPhone. Safari adds its own camera-data block when the app re-saves
+  the photo, and the photo service turned it away. The app now strips every camera-data block before
+  sending, so only the picture leaves the phone.
+- Clearer messages when sharing fails: "can't reach the service" is now told apart from "the service
+  didn't accept this photo".
+- Wording: the after-save offer now says "help others judge % cover"; "Photo records" under More formats
+  is now "Data sharing options".
+
 ## 0.20.0 (12 Dec 2026)
 - **Share as a reference photo** (optional), from three places: an offer after saving a quadrat with a photo
   (once per survey, only with signal, with "Don't ask again"); a "Help build Cover calibration" photo list on the

@@ -1037,7 +1037,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   <div class="share-nudge hidden" id="share-nudge" role="status">
     <img id="sn-img" alt="">
     <div>
-      <p>Share this photo to help others judge cover?</p>
+      <p>Share this photo to help others judge % cover?</p>
       <div class="sn-btns"><button class="btn btn-small btn-primary" type="button" id="btn-sn-share">Share</button><button class="linkish" type="button" id="btn-sn-later">Not now</button><button class="linkish" type="button" id="btn-sn-off">Don't ask again</button></div>
     </div>
   </div>
@@ -1551,7 +1551,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   </div>
   <label class="check"><input type="checkbox" id="dwc-names"> Include surveyor names in the records</label>
   </div>
-  <h3 class="mf-head">Photo records</h3>
+  <h3 class="mf-head">Data sharing options</h3>
   <p class="hint share-note" id="ss-hint"><strong>Seagrass photos:</strong> we suggest <a href="https://seagrassspotter.org/" target="_blank" rel="noopener">SeagrassSpotter</a>, run by the charity Project Seagrass. Your sightings go straight into seagrass mapping and research. Upload photos as sightings on the <a href="https://seagrassspotter.org/sightings/upload" target="_blank" rel="noopener">SeagrassSpotter upload page</a>; each photo in the data and photos zip carries its quadrat's location and time, so you can check the place and date as you go. SeagrassSpotter records are also shared with OBIS, so choose one route for a survey's seagrass: SeagrassSpotter, or the Darwin Core file above, not both.</p>
   <p class="hint share-note" id="inat-hint"><strong>Other wildlife:</strong> <a href="https://www.inaturalist.org/" target="_blank" rel="noopener">iNaturalist</a> is a free community where people share photos of wildlife and help each other identify them. Records the community agrees on are shared with GBIF. Photos in the data and photos zip are already set up for it: each carries its quadrat's location, time and species list, so the <a href="https://www.inaturalist.org/observations/upload" target="_blank" rel="noopener">iNaturalist uploader</a> fills in the place and date. Add one organism per observation, and tick Captive / cultivated for planted seagrass.</p>
   </div>
@@ -1629,7 +1629,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.20.0",
+  version: "0.20.1",
   supportUrl: "https://ko-fi.com/quadratnotes",
   photoShareUrl: "https://quadratnotes-photos.quadratnotes.workers.dev",   // address of the photo upload service (services/photo-upload); empty hides photo sharing and Cover calibration    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
@@ -2647,8 +2647,29 @@ const APP_CONFIG = {
       const c = document.createElement("canvas");
       c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("encode")), "image/jpeg", 0.85));
+      const out = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("encode")), "image/jpeg", 0.85));
+      return stripJpegMeta(out);
     } finally { URL.revokeObjectURL(url); }
+  }
+  // Some phones' encoders (Safari on iPhone) add their own camera-data (EXIF/XMP) block when re-saving.
+  // Drop every APP1 and APP3-15 block and comments, keeping APP0 (JFIF) and APP2 (colour profile), so
+  // nothing but the picture leaves the phone.
+  async function stripJpegMeta(blob) {
+    const b = new Uint8Array(await blob.arrayBuffer());
+    if (b[0] !== 0xFF || b[1] !== 0xD8) return blob;
+    const keep = [b.subarray(0, 2)];
+    let i = 2;
+    while (i + 4 <= b.length && b[i] === 0xFF) {
+      const m = b[i + 1];
+      if (m === 0xDA) break;                                   // image data starts: keep the rest as it is
+      const len = (b[i + 2] << 8) | b[i + 3];
+      if (len < 2 || i + 2 + len > b.length) return blob;      // not a JPEG layout we understand: send as is
+      const drop = m === 0xE1 || (m >= 0xE3 && m <= 0xEF) || m === 0xFE;
+      if (!drop) keep.push(b.subarray(i, i + 2 + len));
+      i += 2 + len;
+    }
+    keep.push(b.subarray(i));
+    return new Blob(keep, { type: "image/jpeg" });
   }
   function shareRegion(s) {
     const h = habitatOf(s);
@@ -2726,13 +2747,16 @@ const APP_CONFIG = {
       const fd = new FormData();
       fd.append("photo", await cleanJpeg(share.blob), "photo.jpg");
       fd.append("meta", JSON.stringify(meta));
-      const r = await fetch(APP_CONFIG.photoShareUrl.replace(/\/$/, "") + "/upload", { method: "POST", body: fd });
-      if (!r.ok) throw new Error("HTTP " + r.status);
+      let r;
+      try { r = await fetch(APP_CONFIG.photoShareUrl.replace(/\/$/, "") + "/upload", { method: "POST", body: fd }); }
+      catch (e) { const err = new Error("network"); err.network = true; throw err; }
+      if (!r.ok) { const why = await r.json().then(j => j && j.error, () => null); throw new Error("refused " + r.status + (why ? " " + why : "")); }
       if (share.photoId) { markShared(share.photoId); if (state.editingId) renderPhotos(); }
       $("#sh-form").classList.add("hidden"); $("#sh-done").classList.remove("hidden");
       window.scrollTo(0, 0);
     } catch (e) {
-      toast("Couldn't send the photo. Check your signal and try again.", true);
+      toast(e.network ? "Couldn't reach the photo service. Check your signal and try again; nothing was sent."
+        : "The photo service didn't accept this photo, so nothing was saved. Please tell us via Contact (" + String(e.message).slice(8, 40) + ").", true);
       btn.disabled = false; btn.textContent = "Send photo";
     }
   });

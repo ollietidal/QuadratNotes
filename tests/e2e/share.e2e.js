@@ -32,6 +32,18 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log((ok ? "  ok 
   withService = true;
   ctx = await b.newContext({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 52.8712345, longitude: -4.6123456, accuracy: 3.5 }, permissions: ["geolocation"], serviceWorkers: "block" });
   page = await ctx.newPage(); page.on("pageerror", e => errs.push(e.message));
+  // Act like Safari on iPhone, whose JPEG encoder adds its own EXIF block: the app must strip it before sending.
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (cb, type, q) {
+      orig.call(this, async blob => {
+        if (!blob || type !== "image/jpeg") return cb(blob);
+        const b = new Uint8Array(await blob.arrayBuffer());
+        const body = [0x45, 0x78, 0x69, 0x66, 0, 0, 0x4D, 0x4D, 0, 0x2A, 0, 0, 0, 8, 0, 0], len = body.length + 2;
+        cb(new Blob([b.subarray(0, 2), new Uint8Array([0xFF, 0xE1, len >> 8, len & 255, ...body]), b.subarray(2)], { type: "image/jpeg" }));
+      }, type, q);
+    };
+  });
   let posted = null;
   await page.route(SERVICE + "/**", async route => {
     const req = route.request();
@@ -82,7 +94,7 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log((ok ? "  ok 
     const jpg = posted.subarray(start, start + 65536);
     let hasExif = false;
     for (let i = 2; i + 9 < jpg.length;) { if (jpg[i] !== 0xFF) break; const m = jpg[i + 1], len = (jpg[i + 2] << 8) | jpg[i + 3]; if (m === 0xDA) break; if (m === 0xE1 && jpg.subarray(i + 4, i + 8).toString() === "Exif") hasExif = true; i += 2 + len; }
-    check("photo is a JPEG without EXIF", start >= 0 && !hasExif);
+    check("photo is a JPEG without EXIF, even when the phone adds one", start >= 0 && !hasExif);
   }
   await page.click("#btn-sh-cover"); await sleep(800);
   const bars = await page.$$eval("#cv-bars .cv-bar", bs => bs.map(x => x.querySelector("strong").textContent + " " + x.querySelector("span").textContent));
