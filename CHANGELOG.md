@@ -5,6 +5,22 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.20.0 (12 Dec 2026)
+- **Share as a reference photo** (optional), from three places: an offer after saving a quadrat with a photo
+  (once per survey, only with signal, with "Don't ask again"); a "Help build Cover calibration" photo list on the
+  Export tab; or Share under a photo on a saved quadrat. Shared photos are marked. A screen shows
+  exactly what is sent (the photo re-saved without hidden location, time and camera details; habitat; species
+  and recorded values; quadrat size; region; location rounded to about 50 km; month; an optional credit name).
+  Nothing is sent until the person ticks that they took the photo, it's theirs to give (not taken for an employer
+  or client), it shows no people, and they give it to the public domain under CC0, which can't be undone. Site, surveyor and exact location are never sent.
+- **Cover calibration (coming soon)** in About: shows how many checked photos each habitat has towards the 50 needed
+  to open it.
+- The upload service is a Cloudflare Worker with private R2 storage in the EU (`services/photo-upload/`,
+  setup in its README). `APP_CONFIG.photoShareUrl` points at it; emptying it hides all of this again.
+- Species names in the Data list are now in italics.
+- About and README open with what the app is for: helping anyone collect quadrat data that's consistent, reliable and repeatable, to a scientific standard.
+- Privacy notice and help guide updated. No change to exports.
+
 ## 0.19.7 (6 Dec 2026)
 - The screen stays on while GPS is in use (recording, drawing or walking an area, following the arrow to a point,
   marking a fixed point), so the phone doesn't lock mid-walk or during GPS averaging. It switches off when you

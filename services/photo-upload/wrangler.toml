@@ -1,0 +1,15 @@
+name = "quadratnotes-photos"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# No request logs: nothing about who sent a photo is kept.
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGINS = "https://quadratnotes.com,https://www.quadratnotes.com"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "quadratnotes-photos"
+jurisdiction = "eu"   # photos are stored in the EU; this can't be changed after the bucket is made

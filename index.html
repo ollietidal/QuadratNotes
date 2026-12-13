@@ -271,6 +271,37 @@ textarea { min-height: 88px; resize: vertical; }
 .about a { color: var(--ink); font-weight: 700; }
 .photo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .sr-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.thumb-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.thumb-wrap .linkish { font-size: .9rem; }
+.share-nudge { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 2px solid var(--green); border-radius: var(--radius-s); padding: 10px 12px; margin: 0 0 14px; }
+.share-nudge img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; flex: none; }
+.share-nudge p { margin: 0 0 6px; font-weight: 700; }
+.share-nudge .sn-btns { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.ex-photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.ex-photo { position: relative; width: 72px; height: 72px; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-s); overflow: hidden; background: none; cursor: pointer; }
+.ex-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex-photo .ex-tick { position: absolute; right: 3px; bottom: 3px; background: var(--green); color: #fff; border-radius: 999px; font: 700 .75rem/1 system-ui, sans-serif; padding: 3px 6px; }
+.share-top { display: flex; gap: 14px; align-items: flex-start; margin: 4px 0 14px; }
+.share-top img { width: 110px; height: 110px; object-fit: cover; border-radius: var(--radius-s); border: 2px solid var(--line); flex: none; }
+.share-top p { margin: 0; }
+.share-box h2 { margin-top: 0; }
+.share-box a, .sh-consent a { color: var(--ink); font-weight: 700; }
+.share-box { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-s); padding: 12px 14px; margin: 0 0 16px; }
+.share-box dl { margin: 6px 0 0; }
+.share-box .sh-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.share-box .sh-row dt { color: var(--muted); margin: 0; }
+.share-box .sh-row dd { margin: 0; font-weight: 700; text-align: right; }
+.share-box p.hint { margin: 8px 0 0; }
+.sh-consent { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 16px; line-height: 1.4; }
+.sh-consent input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--green); }
+.sh-actions { display: flex; gap: 10px; }
+.sh-actions .btn { flex: 1; }
+.sh-done { text-align: center; padding: 30px 0 10px; }
+.sh-done svg { width: 72px; height: 72px; }
+.cv-bar { margin: 12px 0 0; }
+.cv-bar .cv-head { display: flex; justify-content: space-between; gap: 10px; }
+.cv-bar .cv-track { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.cv-bar .cv-fill { height: 100%; background: var(--green); }
 .thumb.pending { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .8rem; background: var(--surface); }
 .size-custom { margin-top: 10px; }
 .gps.blocked { color: var(--tape); }
@@ -339,6 +370,7 @@ select:focus { border-color: var(--ink); outline: none; }
 .taxa-sum { font-size: .92rem; color: var(--muted); margin: 0 0 12px; }
 .taxa-sum.warn { color: var(--tape); font-weight: 700; }
 .taxa-sum .linkish { font-size: .92rem; padding: 0 2px; }
+.about p > .linkish { padding: 0; } /* link buttons inside a sentence sit flush with the words; the touch area stays */
 .taxon { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-l); padding: 12px 14px; margin-bottom: 12px; }
 .taxon h3 { margin: 0 0 10px; font-size: 1.05rem; font-style: italic; }
 .taxon .field { margin-bottom: 12px; }
@@ -691,12 +723,14 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   <details class="about-box">
   <summary>About QuadratNotes</summary>
   <div class="about">
+    <p><strong>Helping anyone collect quadrat data that's consistent, reliable and repeatable, to a scientific standard.</strong></p>
     <p>QuadratNotes <span id="app-version"></span> is a free app for recording quadrat surveys of seagrass, rocky shores and saltmarsh, or any habitat with a custom survey, built by a marine biologist for coastal surveys. New to it? Read the <a href="help.html">help guide</a>.</p>
     <p>Everything you record stays on this device. There are no accounts, no tracking and no analytics, and nothing leaves your phone unless you export it yourself. <a href="privacy.html">Privacy notice</a>.</p>
     <p>If you send feedback from the field-testers note, only your rating, what you type and the app version are sent.</p>
     <p>If you tap Get current conditions, your approximate location (to about 1 km) is sent to Open-Meteo to look up the weather and tide. Weather and tide data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>
     <div class="theme-pick"><p id="theme-label"><strong>Appearance</strong> <span class="hint">Automatic follows your phone's light or dark setting.</span></p>
       <div class="seg" data-name="theme" role="group" aria-labelledby="theme-label"><button type="button" data-value="auto" aria-pressed="true">Automatic</button><button type="button" data-value="light" aria-pressed="false">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div></div>
+    <p class="hidden" id="cover-link-wrap"><button class="linkish" type="button" id="btn-cover">Cover calibration (coming soon)</button>: share quadrat photos to help build it.</p>
     <p><strong>How to cite:</strong> <span id="cite-text"></span> <button class="linkish" type="button" id="btn-copy-cite">Copy</button></p>
     <p>&copy; 2026 Oliver R Thomas. The code is free and open source under the <a href="LICENSE.txt" target="_blank" rel="noopener">MIT licence</a>; the QuadratNotes name and logo are not covered by it.</p>
     <p class="hidden" id="contact-about">Questions, bugs or ideas: <a id="contact-link" href="#"></a></p>
@@ -1000,6 +1034,13 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 
 <!-- RECORD -->
 <section id="view-record" class="hidden" aria-label="Record a quadrat">
+  <div class="share-nudge hidden" id="share-nudge" role="status">
+    <img id="sn-img" alt="">
+    <div>
+      <p>Share this photo to help others judge cover?</p>
+      <div class="sn-btns"><button class="btn btn-small btn-primary" type="button" id="btn-sn-share">Share</button><button class="linkish" type="button" id="btn-sn-later">Not now</button><button class="linkish" type="button" id="btn-sn-off">Don't ask again</button></div>
+    </div>
+  </div>
   <div class="editing-bar hidden" id="editing-bar">
     <span><b id="editing-label">Editing quadrat</b></span>
     <span>
@@ -1403,6 +1444,36 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 </section>
 
 <!-- DATA -->
+<section id="view-share" class="hidden" aria-labelledby="h-share">
+  <h1 id="h-share">Share as a reference photo</h1>
+  <div id="sh-form">
+    <div class="share-top"><img id="sh-img" alt="The photo you are sharing"><p>Good photos help other surveyors judge cover. Each one is checked before it's used.</p></div>
+    <div class="share-box"><strong>What's sent</strong><dl id="sh-list"></dl><p class="hint">Not sent: site name, surveyor, exact location or anything else.</p></div>
+    <div class="field">
+      <label for="sh-credit">Credit me as <span class="hint">(optional)</span></label>
+      <input type="text" id="sh-credit" maxlength="60" autocomplete="off" placeholder="Leave blank to stay anonymous">
+    </div>
+    <label class="sh-consent"><input type="checkbox" id="sh-ok"><span>I took this photo myself and it's mine to give (it wasn't taken for an employer or client), and there are no people in it. I give it to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>, so QuadratNotes and anyone else can use it for any purpose, including commercially. This can't be undone.</span></label>
+    <div class="sh-actions"><button class="btn" type="button" id="btn-sh-cancel">Cancel</button><button class="btn btn-primary" type="button" id="btn-sh-send" disabled>Send photo</button></div>
+  </div>
+  <div id="sh-done" class="sh-done hidden">
+    <svg viewBox="0 0 72 72" role="img" aria-label="Sent"><circle cx="36" cy="36" r="33" fill="var(--surface)" stroke="var(--green)" stroke-width="4"/><path d="M22 37l10 10 18-20" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Thank you</h2>
+    <p>Your photo has been sent. It will be checked and scored before it appears in the cover guide. Chosen photos may be included in the open QuadratNotes reference photo set.</p>
+    <button class="btn btn-primary btn-wide" type="button" id="btn-sh-back">Back to the quadrat</button>
+    <p><button class="linkish" type="button" id="btn-sh-cover">See Cover calibration</button></p>
+  </div>
+</section>
+
+<section id="view-cover" class="hidden" aria-labelledby="h-cover">
+  <h1 id="h-cover">Cover calibration needs your photos</h1>
+  <p>A way to calibrate your cover estimates: look at a checked quadrat photo, make your estimate, then see how close you were.</p>
+  <p>It doesn't exist yet because there are no checked photos to calibrate against yet. Every quadrat photo you share helps build it. You can share photos from the Export tab, or when you save a quadrat with a photo.</p>
+  <div class="share-box"><strong>Photos so far</strong><div id="cv-bars"></div><p class="hint">Photos from any habitat and species help, including custom surveys. Each habitat opens once it has 50 checked photos.</p></div>
+  <p class="hint" id="cv-status" role="status"></p>
+  <button class="btn btn-wide" type="button" id="btn-cv-back">Back</button>
+</section>
+
 <section id="view-data" class="hidden" aria-labelledby="h-data">
   <div class="field switcher">
     <label for="survey-switch">Survey</label>
@@ -1486,6 +1557,14 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   </div>
   </details>
 
+  <div class="share-box hidden" id="ex-share">
+    <h2 id="h-exshare">Help build Cover calibration</h2>
+    <p>A way to calibrate your cover estimates against checked quadrat photos, so estimates match between surveyors. It needs photos from every habitat. Tap one of yours to share it; you'll see exactly what's sent first.</p>
+    <div class="ex-photos" id="ex-photos"></div>
+    <p class="hint" id="ex-share-more"></p>
+    <p><button class="linkish" type="button" id="btn-ex-cover">How many photos so far</button></p>
+  </div>
+
   <h2 id="h-backup">Back up and restore
     <button class="info-btn info-inline" type="button" data-info="backup-info" aria-expanded="false" aria-controls="backup-info" aria-label="About backups">i</button></h2>
   <div class="info-panel hidden" id="backup-info">
@@ -1550,8 +1629,9 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.19.7",
-  supportUrl: "https://ko-fi.com/quadratnotes",    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
+  version: "0.20.0",
+  supportUrl: "https://ko-fi.com/quadratnotes",
+  photoShareUrl: "https://quadratnotes-photos.quadratnotes.workers.dev",   // address of the photo upload service (services/photo-upload); empty hides photo sharing and Cover calibration    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
   // Web3Forms access key for the feedback form (from web3forms.com, sent to contactEmail; it is safe to be public).
   // Leave empty and the form opens the person's email app instead.
@@ -1696,7 +1776,8 @@ const APP_CONFIG = {
 
   /* ---------- Views ---------- */
   function show(view) {
-    ["home", "survey", "record", "plan", "fixed", "template", "data", "export"].forEach(v => $("#view-" + v).classList.toggle("hidden", v !== view));
+    if (view !== state.view) { state.prevView = state.view; state.view = view; }
+    ["home", "survey", "record", "plan", "fixed", "template", "data", "export", "share", "cover"].forEach(v => $("#view-" + v).classList.toggle("hidden", v !== view));
     $$(".tabs button").forEach(b => {
       if (b.dataset.tab === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
@@ -2536,7 +2617,13 @@ const APP_CONFIG = {
         renderPhotos();
       });
       d.append(img, x);
-      wrap.append(d);
+      if (APP_CONFIG.photoShareUrl && state.editingId && !p.isNew) {
+        const w = document.createElement("div"); w.className = "thumb-wrap";
+        const sh = document.createElement("button"); sh.type = "button"; sh.className = "linkish"; sh.textContent = sharedIds().has(p.id) ? "Shared ✓" : "Share";
+        sh.setAttribute("aria-label", "Share photo " + (idx + 1) + " as a reference photo");
+        sh.addEventListener("click", () => openShare(state.editingId, p.blob, "record", p.id));
+        w.append(d, sh); wrap.append(w);
+      } else wrap.append(d);
     });
     for (let i = 0; i < state.pendingPhotos; i++) {
       const d = document.createElement("div");
@@ -2545,6 +2632,185 @@ const APP_CONFIG = {
       wrap.append(d);
     }
   }
+
+  /* ---------- Share as a reference photo, and Cover calibration ----------
+     Opt-in only. The photo is drawn onto a canvas again, so nothing hidden in the file (location, camera, time)
+     goes with it. Details sent: habitat (or template name), species with their recorded values, seagrass cover,
+     quadrat size, region, location rounded to 0.5 degrees, survey month, optional credit. Nothing else. */
+  const SHARE_NEED = 50;
+  let share = null;
+  async function cleanJpeg(blob) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("encode")), "image/jpeg", 0.85));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function shareRegion(s) {
+    const h = habitatOf(s);
+    if (h === "seagrass") return regionLabel(s.region) || null;
+    if (h === "rocky" || h === "saltmarsh" || h === "mudflat") return RK_REGION_NAME[rkRegionOf(s)] || null;
+    return null;
+  }
+  function shareMeta(q, s) {
+    const h = habitatOf(s), t = h === "custom" ? tplOf(s) : null;
+    const half = v => v == null ? null : Math.round(v * 2) / 2;
+    let taxa = (q.taxa || []).filter(isPresent).map(x => ({ name: x.name, cover: x.cover ?? null, count: x.count ?? null, cls: x.cls ?? x.domin ?? null, layer: x.layer ?? null }));
+    if (!taxa.length && Array.isArray(q.species)) taxa = q.species.map(n => ({ name: n, cover: null, count: null, cls: null, layer: null }));
+    return {
+      app: "QuadratNotes", kind: "reference-photo", format: 1, appVersion: APP_CONFIG.version,
+      habitat: h, template: t ? t.name : null, measure: t ? t.measure : null,
+      region: shareRegion(s),
+      grid: q.lat != null && q.lon != null ? { lat: half(q.lat), lon: half(q.lon) } : null,
+      month: (s.date || "").slice(0, 7) || null,
+      quadratSideCm: s.quadratSideCm || null, quadratAreaM2: s.quadratAreaM2 || null,
+      seagrassCover: h === "seagrass" ? (q.cover ?? null) : null,
+      bare: q.bare ?? null,
+      taxa,
+      credit: null, licence: "CC0-1.0"
+    };
+  }
+  function shareRows(m) {
+    const habName = m.habitat === "custom" ? (m.template || "Custom survey") : (HABITAT_NAME[m.habitat] || m.habitat);
+    const val = x => x.cover != null ? x.cover + "%" : x.count != null ? "count " + x.count : x.cls != null ? "class " + x.cls : "";
+    const sp = m.taxa.slice(0, 3).map(x => x.name + (val(x) ? " " + val(x) : "")).join(", ") + (m.taxa.length > 3 ? " and " + (m.taxa.length - 3) + " more" : "");
+    const rows = [["Photo", "re-saved without location or camera details"], ["Habitat", habName]];
+    if (sp) rows.push(["Species", sp]);
+    if (m.seagrassCover != null) rows.push(["Your cover estimate", m.seagrassCover + "%"]);
+    if (m.quadratSideCm) rows.push(["Quadrat", sizeLabel({ quadratSideCm: m.quadratSideCm, quadratAreaM2: m.quadratAreaM2 })]);
+    if (m.region) rows.push(["Region", m.region]);
+    if (m.grid) rows.push(["Location", "rounded to about 50 km"]);
+    if (m.month) rows.push(["Month", new Date(m.month + "-15T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" })]);
+    return rows;
+  }
+  // Photos already shared from this phone, so they're marked and not offered twice.
+  function sharedIds() { try { return new Set(JSON.parse(localStorage.getItem("qn-shared") || "[]")); } catch (e) { return new Set(); } }
+  function markShared(id) { try { const a = [...sharedIds(), id].slice(-500); localStorage.setItem("qn-shared", JSON.stringify(a)); } catch (e) {} }
+  async function openShare(quadratId, blob, ret, photoId) {
+    if (!APP_CONFIG.photoShareUrl || !quadratId || !blob) return;
+    const q = await get("quadrats", quadratId);
+    const s = q && (state.session && state.session.id === q.sessionId ? state.session : await get("sessions", q.sessionId));
+    if (!q || !s) { toast("Save the quadrat first", true); return; }
+    if (share && share.url) URL.revokeObjectURL(share.url);
+    share = { blob, url: URL.createObjectURL(blob), meta: shareMeta(q, s), qn: q.quadrat, ret: ret || "record", photoId: photoId || null };
+    $("#sh-img").src = share.url;
+    const dl = $("#sh-list"); dl.innerHTML = "";
+    shareRows(share.meta).forEach(([k, v]) => {
+      const r = document.createElement("div"); r.className = "sh-row";
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      if (k === "Species" && /[a-z]/.test(v)) dd.style.fontStyle = "italic";
+      r.append(dt, dd); dl.append(r);
+    });
+    $("#sh-credit").value = ""; $("#sh-ok").checked = false; $("#btn-sh-send").disabled = true; $("#btn-sh-send").textContent = "Send photo";
+    $("#btn-sh-back").textContent = share.ret === "export" ? "Back to Export" : share.ret === "record" && state.editingId ? "Back to quadrat " + q.quadrat : "Back to recording";
+    $("#sh-form").classList.remove("hidden"); $("#sh-done").classList.add("hidden");
+    $("#toast").classList.remove("show"); // a "Quadrat saved" message shouldn't sit over the form
+    show("share");
+    window.scrollTo(0, 0);
+  }
+  const shareReturn = () => show(share && share.ret ? share.ret : "record");
+  $("#sh-ok").addEventListener("change", () => { $("#btn-sh-send").disabled = !$("#sh-ok").checked; });
+  $("#btn-sh-cancel").addEventListener("click", shareReturn);
+  $("#btn-sh-back").addEventListener("click", shareReturn);
+  $("#btn-sh-send").addEventListener("click", async () => {
+    if (!share || !$("#sh-ok").checked) return;
+    if (!navigator.onLine) { toast("No signal. Try again when you're back online; nothing was sent.", true); return; }
+    const btn = $("#btn-sh-send"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const meta = Object.assign({}, share.meta, { credit: $("#sh-credit").value.replace(/\s+/g, " ").trim().slice(0, 60) || null });
+      const fd = new FormData();
+      fd.append("photo", await cleanJpeg(share.blob), "photo.jpg");
+      fd.append("meta", JSON.stringify(meta));
+      const r = await fetch(APP_CONFIG.photoShareUrl.replace(/\/$/, "") + "/upload", { method: "POST", body: fd });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (share.photoId) { markShared(share.photoId); if (state.editingId) renderPhotos(); }
+      $("#sh-form").classList.add("hidden"); $("#sh-done").classList.remove("hidden");
+      window.scrollTo(0, 0);
+    } catch (e) {
+      toast("Couldn't send the photo. Check your signal and try again.", true);
+      btn.disabled = false; btn.textContent = "Send photo";
+    }
+  });
+  async function openCover() {
+    show("cover");
+    const habs = [["seagrass", "Seagrass"], ["rocky", "Rocky shore"], ["saltmarsh", "Saltmarsh"], ["other", "Other habitats"]];
+    const draw = counts => {
+      const wrap = $("#cv-bars"); wrap.innerHTML = "";
+      habs.forEach(([k, label]) => {
+        const n = counts ? Math.max(0, Number(counts[k]) || 0) : null;
+        const need = counts && Number(counts.needed) > 0 ? Number(counts.needed) : SHARE_NEED;
+        const b = document.createElement("div"); b.className = "cv-bar";
+        b.innerHTML = '<div class="cv-head"><strong></strong><span></span></div><div class="cv-track" aria-hidden="true"><div class="cv-fill"></div></div>';
+        b.querySelector("strong").textContent = label;
+        b.querySelector("span").textContent = n === null ? "…" : Math.min(n, need) + " of " + need + " photos";
+        b.querySelector(".cv-fill").style.width = (n === null ? 0 : Math.min(100, Math.round(100 * n / need))) + "%";
+        wrap.append(b);
+      });
+    };
+    draw(null); $("#cv-status").textContent = "";
+    try {
+      const r = await fetch(APP_CONFIG.photoShareUrl.replace(/\/$/, "") + "/stats", { cache: "no-store" });
+      if (!r.ok) throw new Error();
+      draw(await r.json());
+    } catch (e) { draw({}); $("#cv-status").textContent = "Couldn't load the latest counts. They need signal."; }
+  }
+  $("#btn-cover").addEventListener("click", openCover);
+  $("#btn-sh-cover").addEventListener("click", openCover);
+  $("#btn-cv-back").addEventListener("click", () => state.prevView === "share" ? shareReturn() : show(state.prevView && state.prevView !== "cover" ? state.prevView : "home"));
+  $("#btn-ex-cover").addEventListener("click", openCover);
+
+  // After saving a quadrat with a photo: offer to share it, at most once per survey, only with signal,
+  // and never again once "Don't ask again" is tapped.
+  let nudge = null;
+  function hideNudge() { $("#share-nudge").classList.add("hidden"); if (nudge && nudge.url) URL.revokeObjectURL(nudge.url); nudge = null; }
+  async function offerShare(quadratId, sessionId) {
+    hideNudge();
+    if (!APP_CONFIG.photoShareUrl || !navigator.onLine) return;
+    try { if (localStorage.getItem("qn-share-ask") === "off") return; } catch (e) {}
+    let asked = []; try { asked = JSON.parse(localStorage.getItem("qn-share-asked") || "[]"); } catch (e) {}
+    if (asked.includes(sessionId)) return;
+    const ph = (await byIndex("photos", "quadratId", quadratId)).find(x => !sharedIds().has(x.id));
+    if (!ph) return;
+    try { localStorage.setItem("qn-share-asked", JSON.stringify([...asked, sessionId].slice(-200))); } catch (e) {}
+    nudge = { quadratId, id: ph.id, blob: ph.blob, url: URL.createObjectURL(ph.blob) };
+    $("#sn-img").src = nudge.url;
+    $("#share-nudge").classList.remove("hidden");
+  }
+  $("#btn-sn-share").addEventListener("click", () => { const n = nudge; if (!n) return; $("#share-nudge").classList.add("hidden"); openShare(n.quadratId, n.blob, "record", n.id); });
+  $("#btn-sn-later").addEventListener("click", hideNudge);
+  $("#btn-sn-off").addEventListener("click", () => { try { localStorage.setItem("qn-share-ask", "off"); } catch (e) {} hideNudge(); toast("OK. You can still share photos from the Export tab."); });
+
+  // Export tab: every photo on this phone, newest first, ready to share.
+  const EX_MAX = 30;
+  let exUrls = [];
+  async function renderShareList() {
+    const box = $("#ex-share");
+    exUrls.forEach(u => URL.revokeObjectURL(u)); exUrls = [];
+    if (!APP_CONFIG.photoShareUrl) { box.classList.add("hidden"); return; }
+    const [photos, quads] = await Promise.all([all("photos"), all("quadrats")]);
+    const qById = new Map(quads.map(q => [q.id, q]));
+    const list = photos.filter(p => qById.has(p.quadratId))
+      .sort((a, b) => String(qById.get(b.quadratId).recordedAt).localeCompare(String(qById.get(a.quadratId).recordedAt)));
+    box.classList.toggle("hidden", !list.length);
+    const wrap = $("#ex-photos"); wrap.innerHTML = "";
+    const done = sharedIds();
+    list.slice(0, EX_MAX).forEach(p => {
+      const q = qById.get(p.quadratId), url = URL.createObjectURL(p.blob); exUrls.push(url);
+      const b = document.createElement("button"); b.type = "button"; b.className = "ex-photo";
+      b.setAttribute("aria-label", "Share photo from quadrat " + q.quadrat + (done.has(p.id) ? " (already shared)" : ""));
+      const img = document.createElement("img"); img.src = url; img.alt = ""; b.append(img);
+      if (done.has(p.id)) { const t = document.createElement("span"); t.className = "ex-tick"; t.textContent = "Shared"; b.append(t); }
+      b.addEventListener("click", () => openShare(p.quadratId, p.blob, "export", p.id));
+      wrap.append(b);
+    });
+    $("#ex-share-more").textContent = list.length > EX_MAX ? "Showing your newest " + EX_MAX + " of " + list.length + " photos." : "";
+  }
+  if (APP_CONFIG.photoShareUrl) $("#cover-link-wrap").classList.remove("hidden");
 
   /* ---------- Form ---------- */
   async function nextQuadratNumber() {
@@ -2688,12 +2954,15 @@ const APP_CONFIG = {
     await resetForm(true);
     window.scrollTo(0, 0);
     if (wasEditing) show("data");
+    else if (record.photoIds.length) offerShare(record.id, record.sessionId);
+    else hideNudge();
   });
 
   async function editQuadrat(id) {
     const q = await get("quadrats", id);
     if (!q) return;
     show("record");
+    hideNudge();
     state.photos.forEach(p => URL.revokeObjectURL(p.url));
     state.editingId = id;
     state.removedPhotoIds = [];
@@ -2801,6 +3070,10 @@ const APP_CONFIG = {
       if (q.sediment) bits.push(q.sediment);
       if (q.photoIds && q.photoIds.length) bits.push(q.photoIds.length + (q.photoIds.length === 1 ? " photo" : " photos"));
       meta.textContent = bits.join(", ") || new Date(q.recordedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      if (spText) { // species names in italics
+        meta.textContent = "";
+        bits.forEach((t, i) => { if (i) meta.append(", "); if (t === spText) { const em = document.createElement("i"); em.textContent = t; meta.append(em); } else meta.append(t); });
+      }
       if (rocky) {
         const np = (q.taxa || []).filter(isPresent).length;
         const pct = document.createElement("span"); pct.className = "pct"; pct.textContent = np;
@@ -3742,6 +4015,7 @@ const APP_CONFIG = {
     line.textContent = text;
     if (!state.session) setSeg("scope", "all");
     renderBackupStatus();
+    renderShareList();
   }
   armButton($("#btn-wipe"), "Tap again to delete everything", async () => {
     await Promise.all(["sessions", "quadrats", "photos", "meta"].map(clearStore));

@@ -52,3 +52,11 @@ To keep a record of ratings, sign in to the Web3Forms dashboard once a month and
 submissions as CSV: the free plan only keeps 30 days. The CSV has `rating`, `message`, `app_version`,
 `survey_type`, `used_in_field`, `sender_type`, `phone_type` and `usage_summary` columns, so the monthly files can be combined in R and ratings compared between
 versions.
+
+## Reference photos (Cover calibration)
+- The upload service lives in `services/photo-upload/` (Cloudflare Worker + private R2 bucket). Its README has the
+  setup steps and how to review photos (`pending/` → keep in `approved/<habitat>/`, or delete).
+- `APP_CONFIG.photoShareUrl` switches photo sharing and the Cover calibration screen on (empty = off).
+- If the service changes what it accepts, keep `shareMeta()` in `index.html`, `cleanMeta()` in the Worker,
+  the privacy notice table and `tests/e2e/share.e2e.js` in step.
+

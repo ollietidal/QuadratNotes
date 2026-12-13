@@ -7,6 +7,8 @@
 
 **Free, offline quadrat surveys for seagrass, rocky shore and saltmarsh, or any habitat with a custom survey.**
 
+Helping anyone collect quadrat data that's consistent, reliable and repeatable, to a scientific standard.
+
 QuadratNotes is a free, open-source app for recording quadrat surveys on a phone or tablet,
 built by a marine biologist for coastal fieldwork. It works without signal, keeps everything on
 the device, and exports tidy data ready for analysis and for biodiversity databases.
@@ -94,6 +96,12 @@ optional 1–5 rating, what the person types and the app version. Full details: 
   [Ko-fi](https://ko-fi.com/quadratnotes).
 - **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and the rules
   that keep exported data reliable.
+
+## Reference photos and Cover calibration
+People can choose to share a quadrat photo from the app as a reference photo, given to the public domain (CC0),
+to build Cover calibration, a way to calibrate cover estimates against checked quadrat photos. Photos go to a small upload service in
+`services/photo-upload/` (a Cloudflare Worker with private storage) and are checked before use. Sharing is
+switched off unless `APP_CONFIG.photoShareUrl` is set. Chosen photos are CC0; the app's code stays MIT.
 
 ## Tests
 The `tests/` folder holds simulated-browser tests (jsdom) for each habitat and real-browser tests
