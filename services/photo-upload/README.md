@@ -7,8 +7,8 @@ tells the app how many approved photos each habitat has, for the Cover calibrati
 
 - `POST /upload`: one JPEG plus its details, from the app only. Saved as
   `pending/YYYY-MM-DD/<id>.jpg` and `<id>.json` in the bucket.
-- `GET /stats`: number of approved photos per habitat (`seagrass`, `rocky`,
-  `saltmarsh`, `other`) and how many are `needed` (50).
+- `GET /stats`: number of checked photos per habitat (`seagrass`, `rocky`,
+  `saltmarsh`, `other`), read from `counts.json` in the bucket, and how many are `needed` (50).
 
 What it refuses: photos that still contain hidden camera or location details (EXIF),
 uploads from other websites, uploads without the CC0 agreement, exact locations (the app
@@ -39,16 +39,59 @@ Cost: Cloudflare's free tier (Workers 100,000 requests a day; R2 10 GB of storag
 
 ## Reviewing photos
 
-In R2 → `quadratnotes-photos` → `pending/`, open each `.json` and `.jpg`.
+Cloudflare is just the **inbox**. Each share arrives in `pending/YYYY-MM-DD/` as a pair with the
+same name: `<id>.jpg` (the photo) and `<id>.json` (what the person sent: habitat, species, their
+cover estimate, quadrat size, region, rounded location, month, credit, CC0). Cloudflare lists the
+`.json` as "application".
 
-- **Keep** (a real quadrat, no people, nothing that identifies a protected site):
-  download both files to your computer, then upload the `.jpg` into
-  `approved/<habitat>/` (habitat = `seagrass`, `rocky`, `saltmarsh`, `mudflat` or
-  `custom`) so it counts towards Cover calibration. Delete it from `pending/`.
+Every week or two: download each pair to your computer, then **delete it from R2**. Sort, score
+and keep everything on your computer. R2 stays nearly empty.
+
+- **Keep** (a real quadrat, no people, nothing that identifies a protected site): file both files
+  under `approved/<habitat>/` on your computer (habitat = `seagrass`, `rocky`, `saltmarsh`,
+  `mudflat` or `custom`).
 - **Reject:** delete both files.
 
-Score the ones you'll use as "verified" photos with a 100-point grid count on the
-straightened photo.
+### Updating the Cover calibration counts
+
+The progress bars in the app come from a small file, `counts.json`, at the top of the bucket
+(not in a folder). After sorting a batch, upload a new one (same name, it replaces the old):
+
+```
+{"seagrass": 12, "rocky": 3, "saltmarsh": 0, "other": 1}
+```
+
+`other` = mudflat + custom. Count only photos you've checked and kept. No file means all 0.
+The manifest script can write this file for you later.
+
+### Folder layout (on your computer)
+
+```
+reference-photos/approved/<habitat>/<id>.jpg         checked photos
+reference-photos/approved/<habitat>/<id>.json        what the person sent: never edit it
+reference-photos/approved/<habitat>/<id>.score.json  your scoring, added later
+```
+
+- Folders by **habitat only**. Species, region, quadrat size and month are in the `.json`.
+- Never change the original `.json`. The gap between the person's estimate and your verified
+  score is data on observer error.
+- Back the folder up. Later, a `manifest.csv` built from all the `.json` files (one row per photo)
+  for filtering in R.
+
+### Scoring (verified photos, and training data for a future cover estimator)
+
+Score with **points, not just a number**: mark the four corners of the quadrat frame so the
+photo can be straightened, then label 100 points on a grid (seagrass, bare, algae, …) and save
+each point's label and position. The cover percentage comes from the points, and the labelled
+points are exactly what an automatic cover estimator would learn from (the approach CoralNet
+uses for reef photos). `<id>.score.json` holds: the corners, the points and their labels, the
+verified cover per class, the scorer and the date.
+
+A small scoring page that runs on your computer against this folder is planned for when
+photos start arriving. Training an estimator happens off Cloudflare (laptop, Google Colab or
+CoralNet); a finished model would run inside the app on the phone, so it works offline and no
+photo has to leave the phone. Rough start: a few hundred scored photos per habitat from
+different sites, light and phones; when testing, keep whole sites out of the training set.
 
 ## If it's misused
 

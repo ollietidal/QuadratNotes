@@ -5,6 +5,20 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.21.0 (13 December 2026)
+
+- **Try an example** (small link at the bottom of the home screen, then pick a habitat): loads a finished survey with made-up data, so people can explore
+  the Data and Export tabs before going out. Seagrass (12 quadrats, *Z. noltei* to *Z. marina*), rocky shore
+  (10 quadrats, channelled wrack to kelp), saltmarsh (10 quadrats, pioneer to transition) and custom (a sand
+  dune template with its own species and quadrat details, 8 quadrats). Tapping again reopens the same one.
+  Examples are left out of Darwin Core files and the backup reminder ignores them. Delete them from the Data
+  tab like any survey. On each example's Data tab, an "i" by each figure and one for the rows explain what they mean
+  (quadrat numbers, transect distances, zones, layers and so on), using that example's own quadrats.
+- Custom details in % no longer show a space before the % in the Data list.
+- "None" in the Data list is no longer in italics.
+- Photo service: `/stats` now reads `counts.json` in the bucket (photos are sorted off Cloudflare);
+  README and MAINTAINING updated. The Worker change is pasted into Cloudflare separately.
+
 ## 0.20.1 (13 December 2026)
 
 - Fix: sharing a photo failed on iPhone. Safari adds its own camera-data block when the app re-saves

@@ -55,7 +55,8 @@ versions.
 
 ## Reference photos (Cover calibration)
 - The upload service lives in `services/photo-upload/` (Cloudflare Worker + private R2 bucket). Its README has the
-  setup steps and how to review photos (`pending/` → keep in `approved/<habitat>/`, or delete).
+  setup steps and how to review photos (download from `pending/`, sort on your computer, delete from R2;
+  update `counts.json` in the bucket so the Cover calibration bars move).
 - `APP_CONFIG.photoShareUrl` switches photo sharing and the Cover calibration screen on (empty = off).
 - If the service changes what it accepts, keep `shareMeta()` in `index.html`, `cleanMeta()` in the Worker,
   the privacy notice table and `tests/e2e/share.e2e.js` in step.

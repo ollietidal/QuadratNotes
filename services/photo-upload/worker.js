@@ -1,10 +1,9 @@
 // QuadratNotes photo upload service (Cloudflare Worker + private R2 bucket).
 // POST /upload  photo (JPEG) + meta (JSON) from the app -> stored privately under pending/YYYY-MM-DD/<id>.jpg and .json
-// GET  /stats   counts of approved photos per habitat (objects under approved/<habitat>/), for Cover calibration
+// GET  /stats   checked photos per habitat, read from counts.json in the bucket, for Cover calibration
 // No IP addresses, names or exact locations are stored. Keep Workers logs (observability) switched off.
 
 const HABITATS = ["seagrass", "rocky", "saltmarsh", "mudflat", "custom"];
-const STATS_GROUPS = { seagrass: "seagrass", rocky: "rocky", saltmarsh: "saltmarsh", mudflat: "other", custom: "other" };
 const MAX_PHOTO = 2.5 * 1024 * 1024;  // app sends ~1600 px JPEGs, well under this
 const MAX_META = 20 * 1024;
 const NEEDED = 50;                    // photos per habitat before Cover calibration opens it
@@ -84,14 +83,20 @@ async function upload(req, env, c) {
 }
 
 async function stats(env, c) {
+  // Counts come from counts.json at the top of the bucket, which Ollie uploads after sorting photos on
+  // his computer, e.g. {"seagrass": 12, "rocky": 3, "saltmarsh": 0, "other": 1}. No file = all 0.
+  // One small read per visit; no listing of the bucket.
   const counts = { seagrass: 0, rocky: 0, saltmarsh: 0, other: 0, needed: NEEDED };
-  for (const h of HABITATS) {
-    let cursor;
-    do {
-      const page = await env.PHOTOS.list({ prefix: `approved/${h}/`, cursor });
-      counts[STATS_GROUPS[h]] += page.objects.filter(o => o.key.endsWith(".jpg")).length;
-      cursor = page.truncated ? page.cursor : undefined;
-    } while (cursor);
+  const obj = await env.PHOTOS.get("counts.json");
+  if (obj) {
+    let data = null;
+    try { data = JSON.parse(await obj.text()); } catch (e) { data = null; }
+    if (data && typeof data === "object") {
+      for (const k of ["seagrass", "rocky", "saltmarsh", "other"]) {
+        const n = Number(data[k]);
+        if (Number.isFinite(n) && n >= 0) counts[k] = Math.min(Math.floor(n), 1e6);
+      }
+    }
   }
   return json(counts, 200, c.headers);
 }

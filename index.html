@@ -273,6 +273,15 @@ textarea { min-height: 88px; resize: vertical; }
 .sr-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 .thumb-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .thumb-wrap .linkish { font-size: .9rem; }
+.example-pick { text-align: center; margin: -4px 0 14px; font-size: .92rem; color: var(--muted); }
+.example-pick .linkish { font-size: inherit; color: var(--ink); }
+.example-pick p { margin: 4px 0; }
+.ex-note { margin: 2px 0 12px; color: var(--muted); font-size: .92rem; }
+#ex-list-info dd { margin: 0 0 8px; }
+.ex-dot { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 50%; font-weight: 700; font-size: .75rem; font-style: italic; }
+.stat:has(.ex-i:not(.hidden)) { display: grid; grid-template-columns: 1fr auto; column-gap: 4px; align-items: start; }
+.stat:has(.ex-i:not(.hidden)) b { grid-column: 1 / -1; }
+.stat .ex-i { margin: 0; align-self: start; }
 .share-nudge { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 2px solid var(--green); border-radius: var(--radius-s); padding: 10px 12px; margin: 0 0 14px; }
 .share-nudge img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; flex: none; }
 .share-nudge p { margin: 0 0 6px; font-weight: 700; }
@@ -718,7 +727,11 @@ details.about-box, details.about-box * { box-sizing: border-box; }
       </div>
     </article>
   </div>
-  <p class="home-soon"><button class="linkish" type="button" id="btn-all-surveys">See all your surveys</button></p>
+  <p class="home-soon"><button class="linkish" type="button" id="btn-all-surveys">See all your surveys</button> · <button class="linkish" type="button" id="btn-examples" aria-expanded="false" aria-controls="example-pick">Try an example</button></p>
+  <div class="example-pick hidden" id="example-pick">
+    <p class="hint">A finished survey with made-up data, to explore the Data and Export tabs:</p>
+    <p><button class="linkish card-example" type="button" data-example="seagrass">Seagrass</button> · <button class="linkish card-example" type="button" data-example="rocky">Rocky shore</button> · <button class="linkish card-example" type="button" data-example="saltmarsh">Saltmarsh</button> · <button class="linkish card-example" type="button" data-example="custom">Custom (sand dune)</button></p>
+  </div>
   <p class="home-foot">Free to use. Your data stays on this phone until you export it.<span class="foot-line"><a href="mailto:hello@quadratnotes.com?subject=QuadratNotes">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="help.html">Help</a></span><span class="foot-line donate" id="support-home"><a id="support-link-home" href="https://ko-fi.com/quadratnotes" target="_blank" rel="noopener">Support QuadratNotes on Ko-fi</a></span></p>
   <details class="about-box">
   <summary>About QuadratNotes</summary>
@@ -1485,11 +1498,15 @@ details.about-box, details.about-box * { box-sizing: border-box; }
     <button class="btn btn-small" type="button" id="btn-nudge-backup">Back up now</button>
   </div>
   <h1 id="h-data">This survey</h1>
+  <p class="ex-note hidden" id="ex-note">An example survey. Tap any <span class="ex-dot" aria-hidden="true">i</span> to see what it means.</p>
   <div class="stats">
-    <div class="stat"><b id="st-n">0</b><span>quadrats</span></div>
-    <div class="stat"><b id="st-mean">–</b><span id="st-mean-l">mean cover</span></div>
-    <div class="stat"><b id="st-occ">–</b><span id="st-occ-l">with seagrass</span></div>
+    <div class="stat"><b id="st-n">0</b><span>quadrats</span><button class="info-btn info-inline ex-i hidden" type="button" data-ex="stat1" aria-expanded="false" aria-controls="ex-stat-info" aria-label="What the number of quadrats means">i</button></div>
+    <div class="stat"><b id="st-mean">–</b><span id="st-mean-l">mean cover</span><button class="info-btn info-inline ex-i hidden" type="button" data-ex="stat2" aria-expanded="false" aria-controls="ex-stat-info" aria-label="What this figure means">i</button></div>
+    <div class="stat"><b id="st-occ">–</b><span id="st-occ-l">with seagrass</span><button class="info-btn info-inline ex-i hidden" type="button" data-ex="stat3" aria-expanded="false" aria-controls="ex-stat-info" aria-label="What this figure means">i</button></div>
   </div>
+  <div class="info-panel hidden" id="ex-stat-info"></div>
+  <p class="ex-note hidden" id="ex-list-note">Each row is one quadrat <button class="info-btn info-inline ex-i" type="button" data-ex="list" aria-expanded="false" aria-controls="ex-list-info" aria-label="What each row shows">i</button></p>
+  <div class="info-panel hidden" id="ex-list-info"><dl id="ex-list-dl"></dl></div>
   <ul class="qlist" id="qlist"></ul>
   <div class="empty hidden" id="q-empty">No quadrats yet. Record your first one on the Record tab.</div>
   <div class="del-survey hidden" id="del-survey-wrap"><button class="btn btn-small btn-danger" type="button" id="btn-del-survey">Delete this survey</button></div>
@@ -1629,7 +1646,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.20.1",
+  version: "0.21.0",
   supportUrl: "https://ko-fi.com/quadratnotes",
   photoShareUrl: "https://quadratnotes-photos.quadratnotes.workers.dev",   // address of the photo upload service (services/photo-upload); empty hides photo sharing and Cover calibration    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
@@ -3050,6 +3067,7 @@ const APP_CONFIG = {
   async function renderData() {
     renderBackupStatus();
     await renderSwitcher();
+    renderExampleNote(state.session);
     const hasSession = !!state.session;
     $("#del-survey-wrap").classList.toggle("hidden", !hasSession);
     $("#h-data").classList.toggle("hidden", !hasSession);
@@ -3094,7 +3112,7 @@ const APP_CONFIG = {
       if (q.sediment) bits.push(q.sediment);
       if (q.photoIds && q.photoIds.length) bits.push(q.photoIds.length + (q.photoIds.length === 1 ? " photo" : " photos"));
       meta.textContent = bits.join(", ") || new Date(q.recordedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-      if (spText) { // species names in italics
+      if (spText && spText !== "None") { // species names in italics
         meta.textContent = "";
         bits.forEach((t, i) => { if (i) meta.append(", "); if (t === spText) { const em = document.createElement("i"); em.textContent = t; meta.append(em); } else meta.append(t); });
       }
@@ -3106,7 +3124,7 @@ const APP_CONFIG = {
         if (q.grazing && q.grazing !== "None") bits.push(q.grazing.toLowerCase() + " grazing");
         if (q.coreId) bits.push("core " + q.coreId);
         const ct = q.habitat === "custom" ? tplOf(state.session) : null;
-        if (ct) ct.fields.forEach(f => { const v = cfValue(f, (q.fields || {})[f.id]); if (v !== null && bits.length < 4) bits.push(f.label + " " + v + (f.type === "number" && f.unit ? " " + f.unit : "")); });
+        if (ct) ct.fields.forEach(f => { const v = cfValue(f, (q.fields || {})[f.id]); if (v !== null && bits.length < 4) bits.push(f.label + " " + v + (f.type === "number" && f.unit ? (f.unit === "%" ? "" : " ") + f.unit : "")); });
         meta.textContent = bits.join(", ") || new Date(q.recordedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
         mid.append(meta);
         b.append(qn, mid, pct);
@@ -3417,7 +3435,7 @@ const APP_CONFIG = {
   async function buildDwc(scope) {
     const sessions = await all("sessions");
     const codes = codeMap(sessions);
-    const chosen = (scope === "all" ? sessions : sessions.filter(x => state.session && x.id === state.session.id)).sort((a, b) => a.date.localeCompare(b.date));
+    const chosen = (scope === "all" ? sessions : sessions.filter(x => state.session && x.id === state.session.id)).filter(x => !x.example).sort((a, b) => a.date.localeCompare(b.date));
     const licKey = $("#dwc-licence").value, lic = LICENCES[licKey];
     const prec = getSeg("dwc-precision") || "exact";
     const withNames = $("#dwc-names").checked;
@@ -3635,7 +3653,7 @@ const APP_CONFIG = {
     try {
       await put("meta", { key: "dwcCreator", value: $("#dwc-creator").value.trim() });
       const out = await buildDwc(scope);
-      if (!out) { toast("Nothing to export yet", true); return; }
+      if (!out) { toast(state.session && state.session.example && scope !== "all" ? "The example survey is made-up data, so it isn't put into Darwin Core files." : "Nothing to export yet", true); return; }
       const zip = new JSZip();
       Object.entries(out.files).forEach(([n, c]) => zip.file(n, c));
       const blob = await zip.generateAsync({ type: "blob" });
@@ -3717,7 +3735,8 @@ const APP_CONFIG = {
     try {
       const [quads, sessions, last] = await Promise.all([all("quadrats"), all("sessions"), get("meta", "lastBackup")]);
       const t = last && last.value;
-      const unsaved = quads.filter(q => changedSince(q, t)).length;
+      const exampleIds = new Set(sessions.filter(x => x.example).map(x => x.id)); // the made-up example needs no backup
+      const unsaved = quads.filter(q => !exampleIds.has(q.sessionId) && changedSince(q, t)).length;
       const when = t ? new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : null;
       $("#backup-status").textContent = !sessions.length ? "Nothing to back up yet."
         : !t ? "Not backed up yet."
@@ -6277,6 +6296,255 @@ const APP_CONFIG = {
   $("#btn-start-mudflat").addEventListener("click", () => { setSurveyHabitat("mudflat"); show("survey"); });
   $("#btn-start-custom").addEventListener("click", () => { setSurveyHabitat("custom"); show("survey"); });
   $("#btn-all-surveys").addEventListener("click", () => show("survey"));
+
+  // "See an example" on each habitat card: a finished survey of made-up data for that habitat, so people
+  // can explore the Data and Export tabs before going out. Marked example: true (one per habitat; tapping
+  // again reopens it); left out of Darwin Core files and the backup reminder. Positions are in open water
+  // off south-west England, not at any real site.
+  const avg1 = a => a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(1)) : null;
+  const EXAMPLES = {
+    seagrass: {
+      site: "Example seagrass survey (made-up data)", lat: 50.0400, lon: -5.0800, step: 5,
+      notes: "Made-up data to show how QuadratNotes works: 12 quadrats along a transect from Z. noltei on the upper shore to Z. marina lower down.",
+      session: { region: "tna", design: "transect", quadratSideCm: 50 },
+      // [cover, species or [[name, cover, shoots, heights]], shoots, heights (cm), epiphytes, algae %, sediment]
+      rows: [
+        [0, [], null, [], null, 5, "Muddy sand"],
+        [5, ["Zostera noltei"], 120, [8, 10, 9], "Low", 10, "Muddy sand"],
+        [15, ["Zostera noltei"], 310, [11, 12, 10, 13], "Low", 5, "Muddy sand"],
+        [30, ["Zostera noltei"], 540, [12, 14, 13, 15], "Medium", 15, "Muddy sand"],
+        [45, [["Zostera noltei", 25, 380, [13, 12]], ["Zostera marina", 20, 18, [32, 36]]], null, null, "Medium", 10, "Sand"],
+        [55, ["Zostera marina"], 34, [38, 42, 35, 40], "Low", 5, "Sand"],
+        [70, ["Zostera marina"], 48, [45, 51, 47, 49], "Low", 0, "Sand"],
+        [65, ["Zostera marina"], 41, [44, 40, 47, 43], "Medium", 5, "Sand"],
+        [80, ["Zostera marina"], 57, [52, 55, 49, 58], "Low", 0, "Sand"],
+        [75, ["Zostera marina"], 52, [50, 47, 53, 51], "High", 10, "Sand"],
+        [60, ["Zostera marina"], 39, [46, 43, 48, 44], "Medium", 15, "Sand"],
+        [40, ["Zostera marina"], 26, [41, 38, 40, 36], "Medium", 20, "Sand"]
+      ],
+      quadrat(r, i) {
+        const [cover, sp, shoots, heights, epi, algae, sed] = r;
+        const mixed = sp.length && Array.isArray(sp[0]);
+        const taxa = mixed ? sp.map(([name, c, sh, h]) => ({ name, cover: c, shoots: sh, heights: h.slice(), cells: null }))
+          : sp.length ? [{ name: sp[0], cover, shoots, heights: heights.slice() }] : [];
+        const allH = taxa.flatMap(t => t.heights);
+        return { habitat: "seagrass", cover, coverCells: null, species: taxa.length ? taxa.map(t => t.name) : ["None"], taxa,
+          shoots: mixed ? taxa.reduce((a, t) => a + (t.shoots || 0), 0) : shoots, heights: allH, height: avg1(allH),
+          epiphytes: epi, algae, sediment: sed, notes: i === 0 ? "Bare sand at the top of the shore." : i === 4 ? "Where the two species meet." : "" };
+      }
+    },
+    rocky: {
+      site: "Example rocky shore survey (made-up data)", lat: 50.0600, lon: -5.1200, step: 6,
+      notes: "Made-up data to show how QuadratNotes works: 10 quadrats down the shore, from channelled wrack to kelp. Heights are above chart datum.",
+      session: { rkRegion: "nea", design: "transect", quadratSideCm: 50 },
+      // [zone, height above CD (m), substrate, bare rock %, canopy [[name, %]], understorey [[name, %]], counts [[name, n]]]
+      rows: [
+        ["Upper shore", 4.6, "Bedrock", 40, [["Pelvetia canaliculata", 35]], [["Hydropunctaria maura", 10], ["Balanomorpha", 10]], [["Littorina saxatilis", 6]]],
+        ["Upper shore", 4.3, "Bedrock", 30, [["Fucus spiralis", 45]], [["Balanomorpha", 20]], [["Patella vulgata", 3]]],
+        ["Mid shore", 3.8, "Bedrock", 25, [["Fucus vesiculosus", 30]], [["Semibalanus balanoides", 40]], [["Patella vulgata", 12], ["Steromphala umbilicalis", 4]]],
+        ["Mid shore", 3.4, "Boulders", 15, [["Ascophyllum nodosum", 70], ["Fucus vesiculosus", 10]], [["Semibalanus balanoides", 15]], [["Patella vulgata", 6], ["Littorina littorea", 5]]],
+        ["Mid shore", 3.0, "Bedrock", 35, [], [["Semibalanus balanoides", 45], ["Mytilus edulis", 10]], [["Patella vulgata", 18], ["Phorcus lineatus", 7]]],
+        ["Mid shore", 2.6, "Boulders", 10, [["Fucus vesiculosus", 40]], [["Rhodophyta", 25], ["Corallinales", 15]], [["Patella vulgata", 8], ["Steromphala umbilicalis", 9]]],
+        ["Lower shore", 1.9, "Bedrock", 5, [["Fucus serratus", 75]], [["Corallinales", 35], ["Rhodophyta", 30]], [["Steromphala cineraria", 5], ["Littorina littorea", 3]]],
+        ["Lower shore", 1.5, "Bedrock", 5, [["Fucus serratus", 85]], [["Rhodophyta", 40], ["Corallinales", 25]], [["Steromphala cineraria", 4]]],
+        ["Lower shore", 1.2, "Mixed", 10, [["Fucus serratus", 60], ["Himanthalia elongata", 15]], [["Chondrus crispus", 20], ["Corallinales", 30]], [["Patella ulyssiponensis", 3]]],
+        ["Sublittoral fringe", 0.6, "Bedrock", 0, [["Laminaria digitata", 90]], [["Corallinales", 40], ["Rhodophyta", 30]], []]
+      ],
+      quadrat(r, i) {
+        const [zone, hcd, sub, bare, canopy, under, counts] = r;
+        const taxa = canopy.map(([name, c]) => ({ name, kind: "cover", cells: null, layer: "canopy", cover: c, count: null }))
+          .concat(under.map(([name, c]) => ({ name, kind: "cover", cells: null, layer: "under", cover: c, count: null })))
+          .concat(counts.map(([name, n]) => ({ name, kind: "count", cells: null, layer: null, cover: null, count: n })));
+        const sum = a => a.reduce((x, [, c]) => x + c, 0);
+        return { habitat: "rocky", taxa, species: taxa.map(t => t.name), cover: null, zone, heightCD: hcd, substrate: sub,
+          rockPool: false, bare, bareCells: null, canopyTotal: sum(canopy), underTotal: sum(under) + bare,
+          notes: i === 3 ? "Knotted wrack on sheltered boulders." : i === 9 ? "Kelp at the bottom of a big spring tide." : "" };
+      }
+    },
+    saltmarsh: {
+      site: "Example saltmarsh survey (made-up data)", lat: 50.0800, lon: -5.1600, step: 15,
+      notes: "Made-up data to show how QuadratNotes works: 10 quadrats from pioneer marsh to the upper-marsh transition. Elevation is in m above Ordnance Datum.",
+      session: { rkRegion: "nea", design: "transect", quadratSideCm: 100 },
+      // [zone, elevation (m OD), bare %, litter %, vegetation heights (cm), grazing, species [[name, %, few]]]
+      rows: [
+        ["Pioneer", 1.9, 70, 0, [6, 8, 5], "None", [["Salicornia", 25], ["Spartina anglica", 5]]],
+        ["Pioneer", 2.0, 55, 0, [8, 10, 9], "None", [["Salicornia", 30], ["Spartina anglica", 15], ["Suaeda maritima", 2, "several"]]],
+        ["Low marsh", 2.2, 25, 5, [12, 15, 10], "Light", [["Puccinellia maritima", 45], ["Salicornia", 10], ["Tripolium pannonicum", 8]]],
+        ["Low marsh", 2.3, 15, 5, [14, 18, 16], "Light", [["Puccinellia maritima", 40], ["Atriplex portulacoides", 25], ["Limonium vulgare", 10]]],
+        ["Mid marsh", 2.5, 5, 10, [22, 25, 20], "Light", [["Atriplex portulacoides", 60], ["Puccinellia maritima", 15], ["Limonium vulgare", 10]]],
+        ["Mid marsh", 2.6, 5, 10, [18, 20, 22], "Moderate", [["Puccinellia maritima", 35], ["Plantago maritima", 15], ["Limonium vulgare", 12], ["Triglochin maritima", 10], ["Armeria maritima", 8]]],
+        ["Mid marsh", 2.7, 2, 15, [16, 14, 18], "Moderate", [["Festuca rubra", 30], ["Plantago maritima", 20], ["Armeria maritima", 15], ["Lysimachia maritima", 3, "few"]]],
+        ["Upper marsh", 2.9, 0, 20, [25, 30, 28], "Moderate", [["Festuca rubra", 55], ["Juncus gerardii", 20], ["Lysimachia maritima", 5]]],
+        ["Upper marsh", 3.0, 0, 25, [40, 45, 38], "Light", [["Elymus athericus", 70], ["Festuca rubra", 15]]],
+        ["Transition", 3.2, 0, 30, [55, 60, 50], "None", [["Elymus athericus", 65], ["Juncus maritimus", 25]]]
+      ],
+      quadrat(r, i) {
+        const [zone, el, bare, litter, hs, grazing, sp] = r;
+        const taxa = sp.map(([name, c, few]) => ({ name, kind: "cover", cover: c, few: c > 0 && c < 4 ? (few || "few") : null, domin: domin(c, few || "few"), cells: null }));
+        return { habitat: "saltmarsh", taxa, species: taxa.map(t => t.name), cover: null, zone, elevation: el, bare, bareCells: null,
+          litter, vegHeights: hs.slice(), vegHeight: avg1(hs), grazing,
+          notes: i === 0 ? "Open mud with scattered glasswort." : i === 9 ? "Sea couch takes over near the sea wall." : "" };
+      }
+    },
+    custom: {
+      site: "Example sand dune survey (made-up data)", lat: 50.1000, lon: -5.2000, step: 10,
+      notes: "Made-up data to show a custom survey: a sand dune template with its own species list and quadrat details, 8 quadrats from the strandline inland.",
+      session: { design: "transect", quadratSideCm: 100 },
+      template: { name: "Sand dune vegetation (example)", measure: "cover", scale: "domin",
+        species: ["Cakile maritima", "Honckenya peploides", "Elymus junceiformis", "Leymus arenarius", "Ammophila arenaria", "Eryngium maritimum", "Calystegia soldanella", "Festuca rubra"],
+        counts: [],
+        fields: [
+          { id: "zone", label: "Dune zone", type: "choice", options: ["Strandline", "Embryo dune", "Foredune", "Mobile dune", "Fixed dune"] },
+          { id: "sand", label: "Bare sand", type: "number", unit: "%" },
+          { id: "trample", label: "Trampling", type: "choice", options: ["None", "Light", "Heavy"] },
+          { id: "rabbits", label: "Rabbit droppings", type: "yesno" }
+        ] },
+      // [zone, bare sand %, trampling, rabbits, species [[name, %]]]
+      rows: [
+        ["Strandline", 85, "None", "no", [["Cakile maritima", 8], ["Honckenya peploides", 5]]],
+        ["Embryo dune", 70, "Light", "no", [["Elymus junceiformis", 20], ["Honckenya peploides", 8]]],
+        ["Embryo dune", 60, "Light", "no", [["Elymus junceiformis", 30], ["Leymus arenarius", 10]]],
+        ["Foredune", 40, "Heavy", "no", [["Ammophila arenaria", 45], ["Elymus junceiformis", 10]]],
+        ["Foredune", 30, "Light", "no", [["Ammophila arenaria", 60], ["Eryngium maritimum", 5]]],
+        ["Mobile dune", 25, "Light", "yes", [["Ammophila arenaria", 55], ["Calystegia soldanella", 8], ["Eryngium maritimum", 4]]],
+        ["Mobile dune", 15, "None", "yes", [["Ammophila arenaria", 50], ["Festuca rubra", 20]]],
+        ["Fixed dune", 5, "None", "yes", [["Festuca rubra", 60], ["Ammophila arenaria", 20]]]
+      ],
+      quadrat(r, i) {
+        const [zone, sand, trample, rabbits, sp] = r;
+        const taxa = sp.map(([name, c]) => ({ name, kind: "cover", cover: c, cells: null }));
+        return { habitat: "custom", taxa, species: taxa.map(t => t.name), cover: null,
+          fields: { zone, sand, trample, rabbits }, notes: i === 3 ? "Path through the foredune." : "" };
+      }
+    }
+  };
+  // The "i" on an example survey's Data tab: what each part of the list means, for that habitat.
+  // The small "i" buttons on an example survey's Data tab: one by each figure and one for the rows,
+  // each explained with that example's own quadrats. If EXAMPLES changes, update this to match.
+  const EX_EXPLAIN = {
+    seagrass: {
+      stat1: "12 quadrats of 50 × 50 cm, one every 5 m along a single transect (T1) running down the shore.",
+      stat2: "The average seagrass cover across all 12 quadrats: from none in Q1 up to 80% in Q9.",
+      stat3: "The share of quadrats with any seagrass at all: 11 of the 12. Only Q1 is bare.",
+      list: [
+        ["Q1 to Q12", "The quadrat number, in the order recorded, from the top of the shore down."],
+        ["T1 at 0 m … T1 at 55 m", "Transect T1, and how far along it the quadrat was."],
+        ["Z. noltei, Z. marina", "Dwarf eelgrass grows higher up (Q2 to Q4, on muddy sand); common eelgrass takes over lower down (from Q6, on sand). Q5 has both. \"None\" means no seagrass."],
+        ["The bar and %", "Seagrass cover in that quadrat."],
+        ["Tap a row", "To see everything recorded. Q9, for example, has 57 shoots and canopy heights of 49 to 58 cm."]
+      ]
+    },
+    rocky: {
+      stat1: "10 quadrats of 50 × 50 cm, one every 6 m along a single transect (T1), from the top of the shore down to the kelp.",
+      stat2: "21 different species or groups found across the whole survey, from channelled wrack at the top to kelp at the bottom.",
+      stat3: "The average number of species or groups in each quadrat. Q4 has 5.",
+      list: [
+        ["Q1 to Q10", "The quadrat number, in the order recorded, from the top of the shore down."],
+        ["T1 at 0 m … T1 at 54 m", "Transect T1, and how far along it the quadrat was."],
+        ["Upper shore, 40% bare rock", "The shore zone (Q1 and Q2 upper, Q3 to Q6 mid, Q7 to Q9 lower, Q10 the sublittoral fringe) and the rock with nothing growing on it."],
+        ["The number on the right", "How many species or groups were in that quadrat."],
+        ["Tap a row", "Q4, for example, has knotted wrack (70%) and bladder wrack (10%) as the canopy over the top, barnacles (15%) underneath as the understorey, and 6 limpets and 5 periwinkles counted. The two layers are separate, so together they can add up to more than 100%. Q4 is 3.4 m above chart datum (the lowest tides)."]
+      ]
+    },
+    saltmarsh: {
+      stat1: "10 quadrats of 1 × 1 m, one every 15 m along a single transect (T1) running up the marsh.",
+      stat2: "15 different plants found across the whole survey, from glasswort on the open mud to sea couch at the top.",
+      stat3: "The average number of plants in each quadrat. Q6 has the most, 5.",
+      list: [
+        ["Q1 to Q10", "The quadrat number, in the order recorded, from the seaward edge up."],
+        ["T1 at 0 m … T1 at 135 m", "Transect T1, and how far along it the quadrat was."],
+        ["Pioneer, 70% bare ground, light grazing", "The marsh zone (Q1 and Q2 pioneer, Q3 and Q4 low, Q5 to Q7 mid, Q8 and Q9 upper, Q10 the transition to dry land), the bare mud, and how heavily it's grazed: most (moderate) in the mid and upper marsh."],
+        ["The number on the right", "How many plants were in that quadrat."],
+        ["Tap a row", "Each plant's cover, with its Domin class worked out for you: in Q5, sea purslane at 60% is Domin 8; in Q2, annual sea-blite at 2% (several plants) is Domin 2. Elevations run from 1.9 m (Q1) to 3.2 m (Q10) above Ordnance Datum."]
+      ]
+    },
+    custom: {
+      stat1: "8 quadrats of 1 × 1 m, one every 10 m along a single transect (T1), from the strandline inland.",
+      stat2: "All 8 plants on the template's list were found somewhere along the transect.",
+      stat3: "The average number of plants in each quadrat. Q6 has the most, 3.",
+      list: [
+        ["A custom survey", "Made from a template, \"Sand dune vegetation (example)\": its own list of 8 dune plants scored as % cover, and four details of its own: dune zone, bare sand, trampling and rabbit droppings."],
+        ["Q1 to Q8", "The quadrat number, in the order recorded, from the strandline (Q1) inland to the fixed dune (Q8)."],
+        ["T1 at 0 m … T1 at 70 m", "Transect T1, and how far along it the quadrat was."],
+        ["Dune zone, Bare sand, Trampling", "The template's own details: bare sand falls from 85% on the strandline to 5% in the fixed dune, and Q4 is on a heavily trampled path."],
+        ["The number on the right", "How many plants were in that quadrat."],
+        ["Tap a row", "Q4 has marram grass at 45% and sand couch at 10%; rabbit droppings appear from Q6 inland. To make your own template, tap Start a survey under Custom survey on the home screen."]
+      ]
+    }
+  };
+  function exampleHab(sess) { const ex = sess && sess.example; return ex === true ? "seagrass" : ex || null; }
+  function closeExampleInfo() {
+    ["#ex-stat-info", "#ex-list-info"].forEach(id => $(id).classList.add("hidden"));
+    $$(".ex-i").forEach(b => b.setAttribute("aria-expanded", "false"));
+  }
+  function renderExampleNote(sess) {
+    const hab = exampleHab(sess);
+    ["#ex-note", "#ex-list-note"].forEach(id => $(id).classList.toggle("hidden", !hab));
+    $$(".stat .ex-i").forEach(b => b.classList.toggle("hidden", !hab));
+    if (renderExampleNote.last !== (hab ? sess.id : null)) { renderExampleNote.last = hab ? sess.id : null; closeExampleInfo(); }
+    if (!hab) return;
+    const dl = $("#ex-list-dl"); dl.innerHTML = "";
+    EX_EXPLAIN[hab].list.forEach(([t, d]) => {
+      const dt = document.createElement("dt"); dt.textContent = t;
+      if (/^Z\. /.test(t)) dt.style.fontStyle = "italic";
+      const dd = document.createElement("dd"); dd.textContent = d;
+      dl.append(dt, dd);
+    });
+  }
+  $$(".ex-i").forEach(b => b.addEventListener("click", () => {
+    const hab = exampleHab(state.session); if (!hab) return;
+    const key = b.dataset.ex, open = b.getAttribute("aria-expanded") !== "true";
+    if (key === "list") {
+      $("#ex-list-info").classList.toggle("hidden", !open);
+      b.setAttribute("aria-expanded", String(open));
+      return;
+    }
+    $$(".stat .ex-i").forEach(x => x.setAttribute("aria-expanded", "false"));
+    const panel = $("#ex-stat-info");
+    if (open) { panel.textContent = EX_EXPLAIN[hab][key]; b.setAttribute("aria-expanded", "true"); }
+    panel.classList.toggle("hidden", !open);
+  }));
+  async function openExample(hab) {
+    const ex = EXAMPLES[hab];
+    if (!ex) return;
+    const sessions = await all("sessions");
+    const had = sessions.find(x => x.example && (x.example === hab || (x.example === true && hab === "seagrass")));
+    if (had) { await openSession(had, "data"); toast("This is the example survey. Delete it from the Data tab when you're done."); return; }
+    const date = "2026-07-14";
+    const taken = new Set(codeMap(sessions).values());
+    const base = codeBase("Example " + (HABITAT_NAME[hab] || hab), date);
+    let code = base, n = 2;
+    while (taken.has(code)) code = base + "-" + n++;
+    const side = ex.session.quadratSideCm;
+    const tpl = ex.template ? { id: "example-" + hab, updated: new Date().toISOString(), ...JSON.parse(JSON.stringify(ex.template)) } : null;
+    const session = {
+      id: uid(), code, site: ex.site, date, surveyor: "Example", notes: ex.notes, habitat: hab,
+      rkRegion: ex.session.rkRegion || null, design: ex.session.design, designOther: "",
+      quadratSideCm: side, quadratAreaM2: Number((side * side / 10000).toFixed(4)),
+      conditions: null, created: new Date().toISOString(), example: hab
+    };
+    if (hab !== "custom") session.region = ex.session.region || "tna";
+    if (tpl) { session.template = tpl; session.templateId = tpl.id; }
+    await put("sessions", session);
+    const dLon = ex.step / (111320 * Math.cos(ex.lat * Math.PI / 180));
+    for (let i = 0; i < ex.rows.length; i++) {
+      const at = date + "T10:" + String(5 + i * 3).padStart(2, "0") + ":00.000Z";
+      const part = ex.quadrat(ex.rows[i], i);
+      const notes = part.notes || ""; delete part.notes;
+      await put("quadrats", {
+        id: uid(), sessionId: session.id, quadrat: i + 1, recordedAt: at, updatedAt: at,
+        lat: Number(ex.lat.toFixed(6)), lon: Number((ex.lon + i * dLon).toFixed(6)), acc: 3.2, alt: null, altAcc: null,
+        ...part, notes, photoIds: [], transect: "T1", distance: i * ex.step, plot: null
+      });
+    }
+    await openSession(session, "data");
+    toast("Example loaded. Look around Data and Export, then delete it from the Data tab.");
+  }
+  $$(".card-example").forEach(b => b.addEventListener("click", () => openExample(b.dataset.example)));
+  $("#btn-examples").addEventListener("click", () => {
+    const open = $("#example-pick").classList.toggle("hidden") === false;
+    $("#btn-examples").setAttribute("aria-expanded", String(open));
+  });
 
   /* ---------- Offline support ---------- */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
