@@ -5,6 +5,26 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.22.0 (15 December 2026)
+
+Your survey at a glance, on the Data tab:
+
+- **Summary line**, written from the data: e.g. "12 quadrats along 55 m of transect, 14 July 2026. Seagrass in
+  11 of 12; densest at Q9 (80%)", or for other habitats the number of species and the most often found.
+- **Map of the quadrats**: a dot for each, coloured from pale to dark green by cover (seagrass) or number of
+  species (other habitats), with a key. Tap a dot for that quadrat. Quadrats without a position are noted.
+  Leaflet is local, so dots show offline; the map background needs signal.
+- **One chart**: seagrass cover quadrat by quadrat, or how often each species was found (top 12). Drawn by
+  the app, no extra library.
+- **What next?**: back it up, get the data out (what each file opens in) and share the records
+  (SeagrassSpotter or OBIS/GBIF for seagrass; iNaturalist or OBIS/GBIF otherwise), each with a button to the
+  right place on the Export tab. Examples get a short version.
+- The saltmarsh example now uses **random points** instead of a transect: 10 points scattered across a
+  120 × 80 m marsh, visited by the app's shortest walk, with a saved plan (so Record shows all points done and
+  Map shows the area). Its "i" text explains random placement.
+- Fixes: the map stays under the top bar and tabs when scrolling (planning maps too); transect example
+  quadrats now follow a slightly wavy line down the shore; a duplicate heading id on the Export tab.
+
 ## 0.21.0 (13 December 2026)
 
 - **Try an example** (small link at the bottom of the home screen, then pick a habitat): loads a finished survey with made-up data, so people can explore

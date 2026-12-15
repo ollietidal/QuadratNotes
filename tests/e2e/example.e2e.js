@@ -30,13 +30,19 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log((ok ? "  ok 
     check(hab + ": " + count + " quadrats", rows.length === count, rows.length);
     check(hab + ": summary shows numbers", /\d/.test(await page.textContent("#st-mean")), await page.textContent("#st-mean"));
     check(hab + ": says it's made up", (await page.textContent("#view-data")).includes("made-up data"));
+    await sleep(600);
+    check(hab + ": map shows every quadrat", (await page.$$("#sv-map path.leaflet-interactive")).length === count, (await page.$$("#sv-map path.leaflet-interactive")).length);
+    check(hab + ": summary line", (hab === "saltmarsh" ? /quadrats spread over about \d+ m, 14 July 2026/ : /quadrats along \d+ m of transect, 14 July 2026/).test(await page.textContent("#sv-summary")), await page.textContent("#sv-summary"));
+    if (hab === "saltmarsh") check("saltmarsh: random points, no transect", !(await page.textContent("#qlist")).includes("T1"));
+    check(hab + ": what next (example version)", await page.isVisible("#what-next") && (await page.textContent("#what-next")).includes("With a real survey"));
+    check(hab + ": chart drawn", (await page.$$("#sv-chart rect.sv-bar")).length >= (hab === "seagrass" ? 12 : 5), (await page.$$("#sv-chart rect.sv-bar")).length);
     check(hab + ": an i by each figure", (await page.$$(".stat .ex-i:not(.hidden)")).length === 3);
     await page.click('.ex-i[data-ex="stat1"]'); await sleep(200);
     check(hab + ": figure i explains it", await page.isVisible("#ex-stat-info") && /quadrats of/.test(await page.textContent("#ex-stat-info")));
     await page.click('.ex-i[data-ex="stat1"]'); await sleep(200);
     check(hab + ": tapping again closes it", !(await page.isVisible("#ex-stat-info")));
     await page.click('.ex-i[data-ex="list"]'); await sleep(200);
-    check(hab + ": row i explains the rows", await page.isVisible("#ex-list-info") && (await page.textContent("#ex-list-info")).includes("Transect T1"));
+    check(hab + ": row i explains the rows", await page.isVisible("#ex-list-info") && (await page.textContent("#ex-list-info")).includes(hab === "saltmarsh" ? "random points were visited" : "Transect T1"));
   }
   // a second tap reopens rather than adding another
   await page.click('.tabs button[data-tab="home"]'); await sleep(300);

@@ -276,6 +276,29 @@ textarea { min-height: 88px; resize: vertical; }
 .example-pick { text-align: center; margin: -4px 0 14px; font-size: .92rem; color: var(--muted); }
 .example-pick .linkish { font-size: inherit; color: var(--ink); }
 .example-pick p { margin: 4px 0; }
+.survey-view { margin: 0 0 18px; }
+.sv-summary { margin: -6px 0 14px; font-size: 1rem; }
+.what-next { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-l); padding: 12px 14px; margin: 18px 0; }
+.what-next h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.what-next ol { margin: 0; padding-left: 1.3em; }
+.what-next li { margin: 0 0 10px; }
+.what-next li:last-child { margin-bottom: 0; }
+.what-next li b { display: block; }
+.what-next .linkish { padding: 0; }
+.plan-map, .sv-map { isolation: isolate; } /* keep the map's layers under the sticky header and tabs */
+.sv-map { height: 260px; border: 2px solid var(--ink); border-radius: var(--radius-l); overflow: hidden; background: var(--surface); }
+.sv-map.nomap { display: grid; place-items: center; padding: 20px; text-align: center; color: var(--muted); height: auto; }
+.sv-legend { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+.sv-ramp { flex: 0 0 120px; height: 10px; border-radius: 5px; border: 1px solid var(--line); }
+.sv-h { font-size: 1rem; margin: 16px 0 6px; }
+.sv-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sv-chart text { fill: var(--muted); font: 11px/1 system-ui, sans-serif; }
+.sv-chart .sv-bar { fill: var(--green); }
+.sv-chart .sv-axis { stroke: var(--line); stroke-width: 1; }
+.sv-chart .sv-name { fill: var(--ink); font-size: 12px; }
+.sv-pop b { display: block; }
+.sv-pop i, .sv-pop span { display: block; }
+.sv-pop button { display: block; margin-top: 6px; padding: 0; }
 .ex-note { margin: 2px 0 12px; color: var(--muted); font-size: .92rem; }
 #ex-list-info dd { margin: 0 0 8px; }
 .ex-dot { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 50%; font-weight: 700; font-size: .75rem; font-style: italic; }
@@ -1505,10 +1528,24 @@ details.about-box, details.about-box * { box-sizing: border-box; }
     <div class="stat"><b id="st-occ">–</b><span id="st-occ-l">with seagrass</span><button class="info-btn info-inline ex-i hidden" type="button" data-ex="stat3" aria-expanded="false" aria-controls="ex-stat-info" aria-label="What this figure means">i</button></div>
   </div>
   <div class="info-panel hidden" id="ex-stat-info"></div>
+  <p class="sv-summary hidden" id="sv-summary"></p>
+  <section class="survey-view hidden" id="survey-view" aria-label="Your survey at a glance">
+    <div class="sv-map-wrap" id="sv-map-wrap">
+      <div class="sv-map" id="sv-map" role="region" aria-label="Map of the quadrats"></div>
+      <p class="sv-legend" id="sv-legend"></p>
+      <p class="hint hidden" id="sv-map-note"></p>
+    </div>
+    <h2 class="sv-h" id="sv-chart-h"></h2>
+    <div class="sv-chart" id="sv-chart"></div>
+  </section>
   <p class="ex-note hidden" id="ex-list-note">Each row is one quadrat <button class="info-btn info-inline ex-i" type="button" data-ex="list" aria-expanded="false" aria-controls="ex-list-info" aria-label="What each row shows">i</button></p>
   <div class="info-panel hidden" id="ex-list-info"><dl id="ex-list-dl"></dl></div>
   <ul class="qlist" id="qlist"></ul>
   <div class="empty hidden" id="q-empty">No quadrats yet. Record your first one on the Record tab.</div>
+  <section class="what-next hidden" id="what-next" aria-labelledby="h-next">
+    <h2 id="h-next">What next?</h2>
+    <div id="wn-body"></div>
+  </section>
   <div class="del-survey hidden" id="del-survey-wrap"><button class="btn btn-small btn-danger" type="button" id="btn-del-survey">Delete this survey</button></div>
 </section>
 
@@ -1568,7 +1605,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   </div>
   <label class="check"><input type="checkbox" id="dwc-names"> Include surveyor names in the records</label>
   </div>
-  <h3 class="mf-head">Data sharing options</h3>
+  <h3 class="mf-head" id="h-datashare">Data sharing options</h3>
   <p class="hint share-note" id="ss-hint"><strong>Seagrass photos:</strong> we suggest <a href="https://seagrassspotter.org/" target="_blank" rel="noopener">SeagrassSpotter</a>, run by the charity Project Seagrass. Your sightings go straight into seagrass mapping and research. Upload photos as sightings on the <a href="https://seagrassspotter.org/sightings/upload" target="_blank" rel="noopener">SeagrassSpotter upload page</a>; each photo in the data and photos zip carries its quadrat's location and time, so you can check the place and date as you go. SeagrassSpotter records are also shared with OBIS, so choose one route for a survey's seagrass: SeagrassSpotter, or the Darwin Core file above, not both.</p>
   <p class="hint share-note" id="inat-hint"><strong>Other wildlife:</strong> <a href="https://www.inaturalist.org/" target="_blank" rel="noopener">iNaturalist</a> is a free community where people share photos of wildlife and help each other identify them. Records the community agrees on are shared with GBIF. Photos in the data and photos zip are already set up for it: each carries its quadrat's location, time and species list, so the <a href="https://www.inaturalist.org/observations/upload" target="_blank" rel="noopener">iNaturalist uploader</a> fills in the place and date. Add one organism per observation, and tick Captive / cultivated for planted seagrass.</p>
   </div>
@@ -1646,7 +1683,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.21.0",
+  version: "0.22.0",
   supportUrl: "https://ko-fi.com/quadratnotes",
   photoShareUrl: "https://quadratnotes-photos.quadratnotes.workers.dev",   // address of the photo upload service (services/photo-upload); empty hides photo sharing and Cover calibration    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
@@ -3072,7 +3109,7 @@ const APP_CONFIG = {
     $("#del-survey-wrap").classList.toggle("hidden", !hasSession);
     $("#h-data").classList.toggle("hidden", !hasSession);
     $(".stats").classList.toggle("hidden", !hasSession);
-    if (!hasSession) { $("#qlist").innerHTML = ""; $("#q-empty").textContent = "Choose a survey above, or start a new one."; $("#q-empty").classList.remove("hidden"); return; }
+    if (!hasSession) { ["#sv-summary", "#survey-view", "#what-next"].forEach(id => $(id).classList.add("hidden")); $("#qlist").innerHTML = ""; $("#q-empty").textContent = "Choose a survey above, or start a new one."; $("#q-empty").classList.remove("hidden"); return; }
     $("#q-empty").textContent = "No quadrats yet. Record your first one on the Record tab.";
     $("#h-data").textContent = state.session.site;
     const qs = (await byIndex("quadrats", "sessionId", state.session.id)).sort((a, b) => a.quadrat - b.quadrat);
@@ -3142,6 +3179,198 @@ const APP_CONFIG = {
       li.append(b);
       ul.append(li);
     });
+    renderSurveyView(qs);
+  }
+
+  /* ---------- Your survey at a glance: map of quadrats and one chart ----------
+     Seagrass: dots coloured by cover, chart of cover per quadrat. Other habitats: dots coloured by the
+     number of taxa present, chart of how many quadrats each taxon was found in. Drawn by the app
+     (Leaflet is local, so dots show offline on a plain background; tiles need signal). */
+  const sv = { map: null, layer: null };
+  const RAMP = ["#E7EFC9", "#A8D08D", "#5FA36E", "#2D6A4F", "#163D2B"];
+  function rampColour(t) { // t 0..1
+    const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(x)), f = x - i;
+    const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+    const a = hex(RAMP[i]), b = hex(RAMP[i + 1]);
+    return "rgb(" + a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",") + ")";
+  }
+  const isHigherTaxon = n => / /.test(n) ? false : /(phyta|ales|morpha|idae|ida|acea|aceae|phyceae|ozoa|opoda)$/i.test(n);
+  function svgEl(tag, attrs, text) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // Append text with scientific names in italics (higher taxa such as Corallinales stay upright).
+  function appendNames(el, names) {
+    names.forEach((n, i) => {
+      if (i) el.append(i === names.length - 1 ? " and " : ", ");
+      if (isHigherTaxon(n)) el.append(n); else { const e = document.createElement("i"); e.textContent = n; el.append(e); }
+    });
+  }
+  function metresBetween(a, b) {
+    const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function renderSummary(sess, qs, seagrass, present) {
+    const el = $("#sv-summary"); el.innerHTML = "";
+    el.classList.toggle("hidden", !qs.length);
+    if (!qs.length) return;
+    const ds = qs.map(q => q.distance).filter(d => Number.isFinite(d));
+    const pts = qs.filter(q => Number.isFinite(q.lat) && Number.isFinite(q.lon));
+    let where = "";
+    if (ds.length >= 2 && Math.max(...ds) > Math.min(...ds)) where = " along " + Math.round(Math.max(...ds) - Math.min(...ds)) + " m of transect";
+    else if (pts.length >= 2) { let far = 0; pts.forEach(a => pts.forEach(b => { far = Math.max(far, metresBetween(a, b)); }));
+      if (far >= 2) where = " spread over about " + (far < 100 ? Math.round(far) : Math.round(far / 10) * 10) + " m"; }
+    const date = sess.date ? new Date(sess.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    el.append(qs.length + (qs.length === 1 ? " quadrat" : " quadrats") + where + (date ? ", " + date : "") + ". ");
+    if (seagrass) {
+      const withSg = qs.filter(q => q.cover > 0);
+      if (!withSg.length) { el.append("No seagrass in any quadrat."); return; }
+      const top = withSg.reduce((a, q) => q.cover > a.cover ? q : a);
+      el.append("Seagrass in " + withSg.length + " of " + qs.length + "; densest at Q" + top.quadrat + " (" + top.cover + "%). ");
+      const counts = new Map();
+      qs.forEach(q => (q.species || []).filter(n => n !== "None").forEach(n => counts.set(n, (counts.get(n) || 0) + 1)));
+      const sp = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+      if (sp.length > 1) sp.slice(0, 3).forEach(([n, c], i) => { if (i) el.append(i === Math.min(3, sp.length) - 1 ? " and " : ", ");
+        const e = document.createElement("i"); e.textContent = n; el.append(e, " in " + c); });
+      if (sp.length > 1) el.append(".");
+    } else {
+      const counts = new Map();
+      qs.forEach(q => new Set(present(q)).forEach(n => counts.set(n, (counts.get(n) || 0) + 1)));
+      if (!counts.size) { el.append("Nothing recorded as present yet."); return; }
+      const best = Math.max(...counts.values());
+      const tops = [...counts.entries()].filter(([, c]) => c === best).map(([n]) => n).sort();
+      el.append(counts.size + (counts.size === 1 ? " species" : " species") + " in all; most often found: ");
+      const shown = tops.slice(0, 3); appendNames(el, shown);
+      if (tops.length > shown.length) el.append(" and " + (tops.length - shown.length) + " more");
+      el.append(" (" + best + " of " + qs.length + (tops.length > 1 ? " each" : "") + ").");
+    }
+  }
+  function goExport(targetId, openMore) {
+    show("export");
+    setTimeout(() => {
+      if (openMore) { const d = $(".more-formats"); if (d) d.open = true; }
+      const t = targetId && $("#" + targetId); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
+  function renderWhatNext(sess, qs, seagrass) {
+    const box = $("#what-next"), body = $("#wn-body");
+    box.classList.toggle("hidden", !qs.length);
+    body.innerHTML = "";
+    if (!qs.length) return;
+    const item = (title, text, btnText, onClick) => {
+      const li = document.createElement("li");
+      const b = document.createElement("b"); b.textContent = title;
+      li.append(b, text + " ");
+      if (btnText) { const x = document.createElement("button"); x.type = "button"; x.className = "linkish"; x.textContent = btnText; x.addEventListener("click", onClick); li.append(x); }
+      return li;
+    };
+    if (sess.example) {
+      const p = document.createElement("p"); p.style.margin = "0";
+      p.append("With a real survey, this is where you'd back it up, download the data and share the records. For this example, try the downloads on the Export tab. ");
+      const x = document.createElement("button"); x.type = "button"; x.className = "linkish"; x.textContent = "Go to Export"; x.addEventListener("click", () => goExport());
+      p.append(x); body.append(p); return;
+    }
+    const ol = document.createElement("ol");
+    ol.append(
+      item("Back it up", "Save a backup file, so this survey is safe if anything happens to your phone.", "Back up", () => goExport("h-backup")),
+      item("Get the data out", "The quadrats and species tables (.csv) open in R or Excel; GeoJSON and KML, under More formats, open in QGIS or Google Earth.", "Go to Export", () => goExport()),
+      seagrass
+        ? item("Share the records", "Send seagrass sightings to SeagrassSpotter, or use the OBIS / GBIF download, so they feed into mapping and research. Use one route, not both.", "Data sharing options", () => goExport("h-datashare", true))
+        : item("Share the records", "Share species records through iNaturalist, or the OBIS / GBIF download, so others can find and use them.", "Data sharing options", () => goExport("h-datashare", true))
+    );
+    body.append(ol);
+  }
+  async function renderSurveyView(qs) {
+    const box = $("#survey-view");
+    const sess = state.session;
+    const seagrass = sess && habitatOf(sess) === "seagrass";
+    const present = q => (q.taxa || []).filter(isPresent).map(t => t.name);
+    renderSummary(sess, qs, seagrass, present);
+    if (sess) renderWhatNext(sess, qs, seagrass); else $("#what-next").classList.add("hidden");
+    if (!sess || !qs.length) { box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    const value = q => seagrass ? (q.cover || 0) : present(q).length;
+    const maxV = seagrass ? 100 : Math.max(1, ...qs.map(value));
+    // chart
+    const chart = $("#sv-chart"); chart.innerHTML = "";
+    if (seagrass) {
+      $("#sv-chart-h").textContent = "Seagrass cover, quadrat by quadrat";
+      const W = 340, H = 150, L0 = 28, B0 = 20, n = qs.length, gap = n > 30 ? 1 : 3, bw = (W - L0 - gap * n) / n;
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Bar chart of seagrass cover in each quadrat" });
+      [0, 50, 100].forEach(v => { const y = H - B0 - (H - B0 - 6) * v / 100;
+        svg.append(svgEl("line", { x1: L0 - 4, x2: W, y1: y, y2: y, class: "sv-axis" }), svgEl("text", { x: L0 - 7, y: y + 4, "text-anchor": "end" }, v + "%")); });
+      qs.forEach((q, i) => {
+        const h = (H - B0 - 6) * (q.cover || 0) / 100, x = L0 + i * (bw + gap);
+        const r = svgEl("rect", { x, y: H - B0 - h, width: Math.max(1, bw), height: h, class: "sv-bar", rx: 2 });
+        r.append(svgEl("title", {}, "Q" + q.quadrat + ": " + (q.cover || 0) + "%"));
+        svg.append(r);
+        if (n <= 16 || i % Math.ceil(n / 12) === 0) svg.append(svgEl("text", { x: x + bw / 2, y: H - 5, "text-anchor": "middle" }, "Q" + q.quadrat));
+      });
+      chart.append(svg);
+    } else {
+      $("#sv-chart-h").textContent = "How often each species was found";
+      const counts = new Map();
+      qs.forEach(q => new Set(present(q)).forEach(n => counts.set(n, (counts.get(n) || 0) + 1)));
+      const rows = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12);
+      const W = 340, rowH = 22, L0 = 150, H = rows.length * rowH + 4;
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Bar chart of how many quadrats each species was found in" });
+      rows.forEach(([name, c], i) => {
+        const y = i * rowH + 2, w = (W - L0 - 36) * c / qs.length;
+        const label = name.length > 24 ? name.slice(0, 23) + "…" : name;
+        const t = svgEl("text", { x: L0 - 8, y: y + 14, "text-anchor": "end", class: "sv-name" }, label);
+        if (!isHigherTaxon(name)) t.setAttribute("font-style", "italic");
+        svg.append(t, svgEl("rect", { x: L0, y: y + 3, width: Math.max(2, w), height: rowH - 8, class: "sv-bar", rx: 2 }),
+          svgEl("text", { x: L0 + w + 6, y: y + 14 }, c + " of " + qs.length));
+      });
+      chart.append(svg);
+      if (counts.size > rows.length) chart.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "The 12 most frequent of " + counts.size + " species." }));
+    }
+    // map
+    const placed = qs.filter(q => Number.isFinite(q.lat) && Number.isFinite(q.lon));
+    const note = $("#sv-map-note");
+    const missing = qs.length - placed.length;
+    note.textContent = missing ? missing + (missing === 1 ? " quadrat has" : " quadrats have") + " no position, so " + (missing === 1 ? "isn't" : "aren't") + " on the map." : "";
+    note.classList.toggle("hidden", !missing);
+    $("#sv-map-wrap").classList.toggle("hidden", !placed.length);
+    const lg = $("#sv-legend"); lg.innerHTML = "";
+    const ramp = document.createElement("span"); ramp.className = "sv-ramp"; ramp.style.background = "linear-gradient(90deg," + RAMP.join(",") + ")";
+    lg.append(document.createTextNode(seagrass ? "0%" : "0"), ramp, document.createTextNode(seagrass ? "100% cover" : maxV + (maxV === 1 ? " species" : " species")));
+    if (!placed.length) return;
+    try { await loadLeaflet(); }
+    catch (e) { const m = $("#sv-map"); m.classList.add("nomap"); m.textContent = "The map needs a connection the first time it's used."; return; }
+    if (state.view !== "data") return;
+    const el = $("#sv-map"); el.classList.remove("nomap");
+    if (!sv.map) {
+      el.textContent = "";
+      sv.map = L.map("sv-map", { zoomControl: true, attributionControl: true });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(sv.map);
+      sv.layer = L.layerGroup().addTo(sv.map);
+    }
+    sv.layer.clearLayers();
+    const pts = [];
+    placed.forEach(q => {
+      const v = value(q);
+      const m = L.circleMarker([q.lat, q.lon], { radius: 8, weight: 1.5, color: "#10181B", fillColor: rampColour(v / maxV), fillOpacity: .95 });
+      const pop = document.createElement("div"); pop.className = "sv-pop";
+      const t = document.createElement("b"); t.textContent = "Q" + q.quadrat + (seagrass ? ": " + v + "% cover" : ": " + v + (v === 1 ? " species" : " species"));
+      pop.append(t);
+      const sp = seagrass ? (q.species || []).filter(n => n !== "None") : present(q);
+      if (sp.length) { const e = document.createElement(seagrass ? "i" : "span"); e.textContent = sp.slice(0, 4).join(", ") + (sp.length > 4 ? "…" : ""); pop.append(e); }
+      const open = document.createElement("button"); open.type = "button"; open.className = "linkish"; open.textContent = "Open quadrat";
+      open.addEventListener("click", () => editQuadrat(q.id));
+      pop.append(open);
+      m.bindPopup(pop);
+      m.addTo(sv.layer); pts.push([q.lat, q.lon]);
+    });
+    setTimeout(() => {
+      sv.map.invalidateSize();
+      if (pts.length === 1) sv.map.setView(pts[0], 18);
+      else sv.map.fitBounds(pts, { padding: [24, 24], maxZoom: 19 });
+    }, 0);
   }
 
   /* ---------- Photo details for exported photos ----------
@@ -6363,8 +6592,14 @@ const APP_CONFIG = {
     },
     saltmarsh: {
       site: "Example saltmarsh survey (made-up data)", lat: 50.0800, lon: -5.1600, step: 15,
-      notes: "Made-up data to show how QuadratNotes works: 10 quadrats from pioneer marsh to the upper-marsh transition. Elevation is in m above Ordnance Datum.",
-      session: { rkRegion: "nea", design: "transect", quadratSideCm: 100 },
+      notes: "Made-up data to show how QuadratNotes works: 10 quadrats at random points across a marsh, from pioneer marsh to the upper-marsh transition. Elevation is in m above Ordnance Datum.",
+      session: { rkRegion: "nea", design: "random", quadratSideCm: 100 },
+      // Random points instead of a transect: where each row's point sits (metres east, north of the
+      // south-west corner of a 120 × 80 m marsh; north = inland), and the order they were visited
+      // (the app's shortest walk), so Q1 = rows[order[0]].
+      random: { width: 120, height: 80,
+        pos: [[15, 6], [70, 10], [40, 22], [100, 26], [20, 38], [85, 44], [55, 50], [30, 62], [95, 66], [60, 76]],
+        order: [0, 2, 4, 7, 6, 9, 8, 5, 3, 1] },
       // [zone, elevation (m OD), bare %, litter %, vegetation heights (cm), grazing, species [[name, %, few]]]
       rows: [
         ["Pioneer", 1.9, 70, 0, [6, 8, 5], "None", [["Salicornia", 25], ["Spartina anglica", 5]]],
@@ -6447,15 +6682,15 @@ const APP_CONFIG = {
       ]
     },
     saltmarsh: {
-      stat1: "10 quadrats of 1 × 1 m, one every 15 m along a single transect (T1) running up the marsh.",
+      stat1: "10 quadrats of 1 × 1 m at random points: the app scattered 10 points inside the marsh boundary, and the surveyor walked to each in turn. The map shows where they fell.",
       stat2: "15 different plants found across the whole survey, from glasswort on the open mud to sea couch at the top.",
-      stat3: "The average number of plants in each quadrat. Q6 has the most, 5.",
+      stat3: "The average number of plants in each quadrat. Q8 has the most, 5.",
       list: [
-        ["Q1 to Q10", "The quadrat number, in the order recorded, from the seaward edge up."],
-        ["T1 at 0 m … T1 at 135 m", "Transect T1, and how far along it the quadrat was."],
-        ["Pioneer, 70% bare ground, light grazing", "The marsh zone (Q1 and Q2 pioneer, Q3 and Q4 low, Q5 to Q7 mid, Q8 and Q9 upper, Q10 the transition to dry land), the bare mud, and how heavily it's grazed: most (moderate) in the mid and upper marsh."],
+        ["Q1 to Q10", "The quadrat number, in the order the random points were visited. The app plans the shortest walk between them, so the zones are mixed up in the list: Q1 is out on the pioneer marsh, Q6 at the top."],
+        ["No transect or distance", "Random points don't follow a line: each quadrat's place is its point on the map. Random placement means the quadrats fairly represent the whole marsh, which a transect doesn't."],
+        ["Pioneer, 70% bare ground, light grazing", "The marsh zone (pioneer, low, mid, upper, and the transition to dry land), the bare mud, and how heavily it's grazed: most (moderate) in the mid and upper marsh."],
         ["The number on the right", "How many plants were in that quadrat."],
-        ["Tap a row", "Each plant's cover, with its Domin class worked out for you: in Q5, sea purslane at 60% is Domin 8; in Q2, annual sea-blite at 2% (several plants) is Domin 2. Elevations run from 1.9 m (Q1) to 3.2 m (Q10) above Ordnance Datum."]
+        ["Tap a row", "Each plant's cover, with its Domin class worked out for you: in Q3, sea purslane at 60% is Domin 8; in Q10, annual sea-blite at 2% (several plants) is Domin 2. Elevations run from 1.9 m (Q1) to 3.2 m (Q6) above Ordnance Datum."]
       ]
     },
     custom: {
@@ -6525,18 +6760,40 @@ const APP_CONFIG = {
     };
     if (hab !== "custom") session.region = ex.session.region || "tna";
     if (tpl) { session.template = tpl; session.templateId = tpl.id; }
-    await put("sessions", session);
-    const dLon = ex.step / (111320 * Math.cos(ex.lat * Math.PI / 180));
-    for (let i = 0; i < ex.rows.length; i++) {
-      const at = date + "T10:" + String(5 + i * 3).padStart(2, "0") + ":00.000Z";
-      const part = ex.quadrat(ex.rows[i], i);
-      const notes = part.notes || ""; delete part.notes;
-      await put("quadrats", {
-        id: uid(), sessionId: session.id, quadrat: i + 1, recordedAt: at, updatedAt: at,
-        lat: Number(ex.lat.toFixed(6)), lon: Number((ex.lon + i * dLon).toFixed(6)), acc: 3.2, alt: null, altAcc: null,
-        ...part, notes, photoIds: [], transect: "T1", distance: i * ex.step, plot: null
-      });
+    const mLat0 = 1 / 111320, mLon0 = 1 / (111320 * Math.cos(ex.lat * Math.PI / 180));
+    const at = (e, n) => [Number((ex.lat + n * mLat0).toFixed(7)), Number((ex.lon + e * mLon0).toFixed(7))];
+    const rnd = ex.random;
+    if (rnd) { // a saved random-point plan, as if made in Plan random points
+      const corners = [at(0, 0), at(rnd.width, 0), at(rnd.width, rnd.height), at(0, rnd.height)];
+      session.plan = { method: "map", corners, cornerAcc: corners.map(() => null), areaM2: rnd.width * rnd.height, n: rnd.order.length, gap: 5,
+        seed: 20260714, created: session.created,
+        points: rnd.order.map((r, k) => { const [la, lo] = at(...rnd.pos[r]); return { id: k + 1, lat: la, lon: lo, status: "done" }; }) };
     }
+    await put("sessions", session);
+    const mLat = 1 / 111320, mLon = 1 / (111320 * Math.cos(ex.lat * Math.PI / 180));
+    const brg = 160 * Math.PI / 180; // roughly south-south-east, down the shore
+    const posAt = i => { const d = i * ex.step, wob = Math.sin(i * 1.7) * 1.2 + Math.cos(i * 0.9) * 0.8; // metres
+      const north = d * Math.cos(brg) + wob * Math.sin(brg), east = d * Math.sin(brg) - wob * Math.cos(brg);
+      return [ex.lat + north * mLat, ex.lon + east * mLon]; };
+    for (let i = 0; i < ex.rows.length; i++) {
+      const when = date + "T10:" + String(5 + i * 3).padStart(2, "0") + ":00.000Z";
+      const r = rnd ? rnd.order[i] : i;
+      const part = ex.quadrat(ex.rows[r], r);
+      const notes = part.notes || ""; delete part.notes;
+      const q = { id: uid(), sessionId: session.id, quadrat: i + 1, recordedAt: when, updatedAt: when, acc: 3.2, alt: null, altAcc: null,
+        ...part, notes, photoIds: [], plot: null };
+      if (rnd) { // a metre or two from the planned point, as in the field
+        const t = session.plan.points[i], [e, n] = rnd.pos[r], off = [Math.sin(i * 2.3) * 1.6, Math.cos(i * 1.9) * 1.4];
+        const [la, lo] = at(e + off[0], n + off[1]);
+        Object.assign(q, { lat: la, lon: lo, transect: null, distance: null, point: t.id, plannedLat: t.lat, plannedLon: t.lon,
+          pointOffset: Math.round(Math.hypot(off[0], off[1]) * 10) / 10 });
+        t.quadratId = q.id;
+      } else {
+        Object.assign(q, { lat: Number(posAt(i)[0].toFixed(6)), lon: Number(posAt(i)[1].toFixed(6)), transect: "T1", distance: i * ex.step });
+      }
+      await put("quadrats", q);
+    }
+    if (rnd) await put("sessions", session); // points now carry their quadrat ids
     await openSession(session, "data");
     toast("Example loaded. Look around Data and Export, then delete it from the Data tab.");
   }

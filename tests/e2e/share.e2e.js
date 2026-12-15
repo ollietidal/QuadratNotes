@@ -66,6 +66,12 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log((ok ? "  ok 
   await page.click("#btn-save"); await sleep(700);
   check("only offered once per survey", !(await page.isVisible("#share-nudge")));
   await page.click('.tabs button[data-tab="data"]'); await sleep(400);
+  check("real survey: summary line", /^2 quadrats/.test(await page.textContent("#sv-summary")), await page.textContent("#sv-summary"));
+  check("real survey: what next lists back up, export, share", /Back it up[\s\S]*Get the data out[\s\S]*Share the records/.test(await page.textContent("#what-next")));
+  await page.click('#what-next button:has-text("Data sharing options")'); await sleep(500);
+  check("what next takes you to Data sharing options", await page.isVisible("#view-export") && await page.isVisible("#h-datashare"),
+    JSON.stringify(await page.evaluate(() => ({ exp: !document.querySelector("#view-export").classList.contains("hidden"), open: document.querySelector(".more-formats").open, share: !!document.querySelector("#h-share") }))));
+  await page.click('.tabs button[data-tab="data"]'); await sleep(400);
   await page.click("#qlist li button"); await sleep(800);
   const shareBtns = await page.$$('#photos .thumb-wrap button.linkish');
   check("Share button on the saved photo", shareBtns.length === 1);
