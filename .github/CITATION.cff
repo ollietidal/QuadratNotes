@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use QuadratNotes in your work, please cite it as below."
+title: "QuadratNotes"
+abstract: "Free, offline, open-source app for recording quadrat surveys of seagrass, rocky shores and saltmarsh, or any habitat with a custom survey template, with optional random point sampling and GPS guidance, backup and restore, and analysis-ready CSV, GeoJSON, KML and Darwin Core exports. It helps anyone collect quadrat data that's consistent, reliable and repeatable, to a scientific standard."
+type: software
+authors:
+  - family-names: Thomas
+    given-names: Oliver R
+    orcid: "https://orcid.org/0009-0000-1636-9492"
+version: 0.23.0
+doi: 10.5281/zenodo.24295028
+date-released: 2026-12-16
+url: "https://quadratnotes.com"
+repository-code: "https://github.com/ollietidal/quadratnotes"
+license: MIT
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24295028
+    description: Concept DOI for all versions of QuadratNotes
+keywords:
+  - seagrass
+  - quadrat survey
+  - intertidal ecology
+  - field data collection
+  - rocky shore
+  - saltmarsh
+  - Darwin Core
