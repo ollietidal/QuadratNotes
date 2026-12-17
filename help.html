@@ -69,7 +69,7 @@ dd { margin: 2px 0 8px; }
 </ul></li>
 <li>When asked, allow location, so each quadrat gets its GPS position.</li>
 </ol>
-<p>To see what a finished survey looks like, tap <span class="ui">Try an example</span> at the bottom of the home screen and pick a habitat. Each loads a finished survey with made-up data (seagrass, rocky shore and the sand dune custom survey along a transect; saltmarsh at random points), so you can explore the Data and Export tabs. On an example's Data tab, tap the <span class="ui">i</span> by any figure, or by "Each row is one quadrat", to see what it means, explained using that survey's own quadrats. Examples aren't backed up or put into Darwin Core files; delete them from the Data tab when you're done.</p>
+<p>To see what a finished survey looks like, tap <span class="ui">Try an example</span> at the bottom of the home screen and pick a habitat. Each loads a finished survey with made-up data (seagrass, rocky shore and the sand dune custom survey along a transect; saltmarsh at random points), so you can explore the Data and Export tabs. On an example's Data tab, tap the <span class="ui">i</span> by any figure, or by "Each row is one quadrat", to see what it means, explained using that survey's own quadrats. Examples aren't backed up or put into Darwin Core files. When you're done, tap <span class="ui">Remove all examples</span> on any example's Data tab.</p>
 <p>Before your first real survey, try a test survey at home: start one, save a quadrat, export it and check you can open the files.</p>
 
 <h2 id="survey">2. Starting a survey</h2>
@@ -120,7 +120,7 @@ dd { margin: 2px 0 8px; }
 </ul>
 
 <h2 id="data">5. Checking and editing</h2>
-<p>The <span class="ui">Data</span> tab shows your survey at a glance: a one-line summary (how many quadrats, over what distance, and the main result), a map with a dot for each quadrat coloured by cover (seagrass) or number of species (other habitats), and a chart: seagrass cover quadrat by quadrat, or how often each species was found. Tap a dot on the map to see that quadrat. The map background needs signal; offline the dots still show. Below the chart, <span class="ui">What next?</span> points you to backing up, downloading and sharing the records.</p>
+<p>The <span class="ui">Data</span> tab shows your survey at a glance: a one-line summary (how many quadrats, over what distance, and the main result), a map with a dot for each quadrat coloured by cover (seagrass) or number of species (other habitats), and a chart: seagrass cover quadrat by quadrat, or how often each species was found. Tap a dot on the map to see that quadrat. The map background needs signal; offline the dots still show. <span class="ui">Copy summary</span> copies the summary line for a report or email. For random-point surveys the map also shows the survey area as a dashed line. Below the chart, <span class="ui">What next?</span> points you to backing up, downloading and sharing the records.</p>
 <p>Under that is the list of quadrats. Tap a quadrat to open and edit it, then save again, or delete it. Use the <span class="ui">Survey</span> menu at the top to switch surveys, and <span class="ui">Delete this survey</span> to remove one.</p>
 
 <h2 id="random">6. Random points</h2>
@@ -181,7 +181,8 @@ dd { margin: 2px 0 8px; }
 <dt>The map is blank</dt><dd>Map images need signal. Without it, points, outlines, the arrow and recording still work; set up areas and points before you lose signal.</dd>
 <dt>An import says the file has grid coordinates</dt><dd>Convert to latitude and longitude in decimal degrees first, for example in QGIS (save as GeoJSON or KML in WGS 84).</dd>
 <dt>A photo has no location in the export</dt><dd>Photos take their location from the quadrat. If the quadrat had no GPS position, the photo has none either.</dd>
-<dt>The app is dark (or light) when I don't want it to be</dt><dd>It follows your phone's light or dark setting. To choose, open <span class="ui">About QuadratNotes</span> at the bottom of the home screen and pick <span class="ui">Light</span>, <span class="ui">Dark</span> or <span class="ui">Automatic</span>. Light is easier to read in bright sun.</dd>
+<dt>The app is dark (or light) when I don't want it to be, or hard to read in sunshine</dt><dd>It follows your phone's light or dark setting. To choose, open <span class="ui">About QuadratNotes</span> at the bottom of the home screen and pick <span class="ui">Light</span>, <span class="ui">Dark</span> or <span class="ui">Bright sun</span> under Appearance. Bright sun is black on white with stronger borders, the easiest to read outdoors. The choice stays on this phone.</dd>
+<dt>I gave two quadrats the same number</dt><dd>The app warns you when you save a quadrat with a number that's already used in the survey. Change the number, or tap Save again if you really do want both.</dd>
 <dt>"New version ready"</dt><dd>An update has been downloaded. Tap <span class="ui">Reload</span> once you've saved the quadrat you're on.</dd>
 <dt>My surveys have disappeared</dt><dd>On iPhone, Safari can clear data for websites that haven't been opened for a while; add the app to the Home Screen to prevent this. Restore your latest backup from the Export tab.</dd>
 <dt>Something else, or an idea</dt><dd>Tap the <span class="ui">i</span> next to "field testers wanted" on the home screen to send feedback. See also the <a href="privacy.html">privacy notice</a>.</dd>

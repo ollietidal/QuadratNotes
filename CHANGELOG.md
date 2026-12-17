@@ -5,6 +5,19 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.23.0 (16 December 2026)
+
+Small tweaks:
+
+- **Repeated quadrat numbers:** saving a quadrat with a number already used in the survey now warns
+  ("There's already a quadrat 5 in this survey"). Change the number, or tap Save again to keep both.
+- **Surveyor remembered:** a new survey fills in the surveyor from your last survey (kept on this phone).
+- **Bright sun** appearance (About → Appearance): black on white with stronger borders, for reading outdoors.
+- **Survey area on the Data map** for random-point surveys, as a dashed line behind the dots.
+- **Copy summary** under the summary line, for reports and emails.
+- **Remove all examples** in one go, from any example's Data tab.
+- New browser test: tests/e2e/tweaks.e2e.js (18 pass).
+
 ## 0.22.0 (15 December 2026)
 
 Your survey at a glance, on the Data tab:

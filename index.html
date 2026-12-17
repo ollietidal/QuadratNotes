@@ -22,7 +22,7 @@
 <script src="jszip.min.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17242C">
-<script>try { var t = localStorage.getItem("qn-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script>try { var t = localStorage.getItem("qn-theme"); if (t === "light" || t === "dark" || t === "sun") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QuadratNotes">
@@ -59,7 +59,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-theme="sun"]) {
     --paper: #10181B; --surface: #18242A; --ink: #F2EBC4; --muted: #A3AB9F;
     --line: #2E3D43; --green: #6FBF8E; --green-ink: #0E1A14; --green-soft: #23402F;
     --tape: #FF7A4D; --focus: #8CC4FF; color-scheme: dark;
@@ -72,6 +72,14 @@
   --tape: #FF7A4D; --focus: #8CC4FF; color-scheme: dark;
     --sand: #3E4636; --sand2: #59614A; --green2: #3E7A59; --green3: #4E9C70; --rock: #4A5352; --rock2: #343C3B; --rock3: #646F6D; --sea: #24454B; --sea2: #4F8A8F; --lilac: #B6A6E0; --wrack: #A8924F; --wrack2: #7D6B33; --pc-shadow: #000000; --pc-shadow-o: .75;
 }
+:root[data-theme="sun"] { /* Bright sun: maximum contrast for reading outdoors */
+  --paper: #FFFFFF; --surface: #FFFFFF; --ink: #000000; --muted: #262626; --line: #4A4A4A;
+  --green: #0B4A2E; --green-ink: #FFFFFF; --green-soft: #D2E8D6; --tape: #B0260A; --focus: #0047B3;
+  --sand: #B8A960; --sand2: #8F8040; --pc-shadow: #000000; --pc-shadow-o: .5; color-scheme: light;
+}
+:root[data-theme="sun"] body { -webkit-font-smoothing: auto; }
+:root[data-theme="sun"] .btn, :root[data-theme="sun"] input, :root[data-theme="sun"] select, :root[data-theme="sun"] textarea,
+:root[data-theme="sun"] .seg button, :root[data-theme="sun"] .stat { border-color: #000; }
 *, *::before, *::after { box-sizing: inherit; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--paper); }
 body {
@@ -277,7 +285,9 @@ textarea { min-height: 88px; resize: vertical; }
 .example-pick .linkish { font-size: inherit; color: var(--ink); }
 .example-pick p { margin: 4px 0; }
 .survey-view { margin: 0 0 18px; }
-.sv-summary { margin: -6px 0 14px; font-size: 1rem; }
+.sv-summary-wrap { margin: -6px 0 14px; }
+.sv-summary { margin: 0 0 2px; font-size: 1rem; }
+.sv-copy { font-size: .9rem; padding: 0; }
 .what-next { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-l); padding: 12px 14px; margin: 18px 0; }
 .what-next h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .what-next ol { margin: 0; padding-left: 1.3em; }
@@ -289,6 +299,7 @@ textarea { min-height: 88px; resize: vertical; }
 .sv-map { height: 260px; border: 2px solid var(--ink); border-radius: var(--radius-l); overflow: hidden; background: var(--surface); }
 .sv-map.nomap { display: grid; place-items: center; padding: 20px; text-align: center; color: var(--muted); height: auto; }
 .sv-legend { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+.sv-area-key { margin-left: auto; }
 .sv-ramp { flex: 0 0 120px; height: 10px; border-radius: 5px; border: 1px solid var(--line); }
 .sv-h { font-size: 1rem; margin: 16px 0 6px; }
 .sv-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -764,8 +775,8 @@ details.about-box, details.about-box * { box-sizing: border-box; }
     <p>Everything you record stays on this device. There are no accounts, no tracking and no analytics, and nothing leaves your phone unless you export it yourself. <a href="privacy.html">Privacy notice</a>.</p>
     <p>If you send feedback from the field-testers note, only your rating, what you type and the app version are sent.</p>
     <p>If you tap Get current conditions, your approximate location (to about 1 km) is sent to Open-Meteo to look up the weather and tide. Weather and tide data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>
-    <div class="theme-pick"><p id="theme-label"><strong>Appearance</strong> <span class="hint">Automatic follows your phone's light or dark setting.</span></p>
-      <div class="seg" data-name="theme" role="group" aria-labelledby="theme-label"><button type="button" data-value="auto" aria-pressed="true">Automatic</button><button type="button" data-value="light" aria-pressed="false">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div></div>
+    <div class="theme-pick"><p id="theme-label"><strong>Appearance</strong> <span class="hint">Automatic follows your phone's light or dark setting. Bright sun is the strongest contrast, for reading outdoors.</span></p>
+      <div class="seg" data-name="theme" role="group" aria-labelledby="theme-label"><button type="button" data-value="auto" aria-pressed="true">Automatic</button><button type="button" data-value="light" aria-pressed="false">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button><button type="button" data-value="sun" aria-pressed="false">Bright sun</button></div></div>
     <p class="hidden" id="cover-link-wrap"><button class="linkish" type="button" id="btn-cover">Cover calibration (coming soon)</button>: share quadrat photos to help build it.</p>
     <p><strong>How to cite:</strong> <span id="cite-text"></span> <button class="linkish" type="button" id="btn-copy-cite">Copy</button></p>
     <p>&copy; 2026 Oliver R Thomas. The code is free and open source under the <a href="LICENSE.txt" target="_blank" rel="noopener">MIT licence</a>; the QuadratNotes name and logo are not covered by it.</p>
@@ -1521,14 +1532,14 @@ details.about-box, details.about-box * { box-sizing: border-box; }
     <button class="btn btn-small" type="button" id="btn-nudge-backup">Back up now</button>
   </div>
   <h1 id="h-data">This survey</h1>
-  <p class="ex-note hidden" id="ex-note">An example survey. Tap any <span class="ex-dot" aria-hidden="true">i</span> to see what it means.</p>
+  <p class="ex-note hidden" id="ex-note">An example survey. Tap any <span class="ex-dot" aria-hidden="true">i</span> to see what it means. <button class="linkish" type="button" id="btn-rm-examples">Remove all examples</button></p>
   <div class="stats">
     <div class="stat"><b id="st-n">0</b><span>quadrats</span><button class="info-btn info-inline ex-i hidden" type="button" data-ex="stat1" aria-expanded="false" aria-controls="ex-stat-info" aria-label="What the number of quadrats means">i</button></div>
     <div class="stat"><b id="st-mean">–</b><span id="st-mean-l">mean cover</span><button class="info-btn info-inline ex-i hidden" type="button" data-ex="stat2" aria-expanded="false" aria-controls="ex-stat-info" aria-label="What this figure means">i</button></div>
     <div class="stat"><b id="st-occ">–</b><span id="st-occ-l">with seagrass</span><button class="info-btn info-inline ex-i hidden" type="button" data-ex="stat3" aria-expanded="false" aria-controls="ex-stat-info" aria-label="What this figure means">i</button></div>
   </div>
   <div class="info-panel hidden" id="ex-stat-info"></div>
-  <p class="sv-summary hidden" id="sv-summary"></p>
+  <div class="sv-summary-wrap hidden" id="sv-summary-wrap"><p class="sv-summary" id="sv-summary"></p><button class="linkish sv-copy" type="button" id="btn-copy-summary">Copy summary</button></div>
   <section class="survey-view hidden" id="survey-view" aria-label="Your survey at a glance">
     <div class="sv-map-wrap" id="sv-map-wrap">
       <div class="sv-map" id="sv-map" role="region" aria-label="Map of the quadrats"></div>
@@ -1683,7 +1694,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.22.0",
+  version: "0.23.0",
   supportUrl: "https://ko-fi.com/quadratnotes",
   photoShareUrl: "https://quadratnotes-photos.quadratnotes.workers.dev",   // address of the photo upload service (services/photo-upload); empty hides photo sharing and Cover calibration    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
@@ -1941,6 +1952,7 @@ const APP_CONFIG = {
     const wantPlan = session.design === "random" && $("#s-plan").checked;
     const wantFixed = session.design === "fixed" && $("#s-fixed").checked;
     await put("meta", { key: "lastDesign", value: session.design || "", other: session.designOther || "", plan: wantPlan, fixed: wantFixed });
+    if (session.surveyor) await put("meta", { key: "lastSurveyor", value: session.surveyor });
     await openSession(session);
     if (wantPlan) openPlan(false);
     if (wantFixed) openFixed();
@@ -2924,6 +2936,7 @@ const APP_CONFIG = {
     resetCustom(keepSticky);
     renderHabitatForm();
     $("#f-qnum").value = await nextQuadratNumber();
+    state.dupOk = null;
     $("#del-empty-wrap").classList.toggle("hidden", !state.session || !!state.session.plan || Number($("#f-qnum").value) !== 1);
     $("#editing-bar").classList.add("hidden");
     $("#btn-save").textContent = "Save quadrat";
@@ -2942,6 +2955,17 @@ const APP_CONFIG = {
     if (num($("#f-height").value) !== null) addHeight(false);
     const qn = parseInt($("#f-qnum").value, 10);
     if (!qn || qn < 1) { toast("Add a quadrat number", true); $("#f-qnum").focus(); return; }
+    { // the same number twice in a survey muddles the exports: ask before keeping both
+      const clash = (await byIndex("quadrats", "sessionId", state.session.id)).some(x => x.quadrat === qn && x.id !== state.editingId);
+      const key = state.session.id + ":" + qn + ":" + (state.editingId || "new");
+      if (clash && state.dupOk !== key) {
+        state.dupOk = key;
+        toast("There's already a quadrat " + qn + " in this survey. Change the number, or tap Save again to keep both.", true);
+        $("#f-qnum").focus();
+        return;
+      }
+      state.dupOk = null;
+    }
     let specific;
     if (habitatOf(state.session) === "custom") {
       const t = tplOf(state.session);
@@ -3109,7 +3133,7 @@ const APP_CONFIG = {
     $("#del-survey-wrap").classList.toggle("hidden", !hasSession);
     $("#h-data").classList.toggle("hidden", !hasSession);
     $(".stats").classList.toggle("hidden", !hasSession);
-    if (!hasSession) { ["#sv-summary", "#survey-view", "#what-next"].forEach(id => $(id).classList.add("hidden")); $("#qlist").innerHTML = ""; $("#q-empty").textContent = "Choose a survey above, or start a new one."; $("#q-empty").classList.remove("hidden"); return; }
+    if (!hasSession) { ["#sv-summary-wrap", "#survey-view", "#what-next"].forEach(id => $(id).classList.add("hidden")); $("#qlist").innerHTML = ""; $("#q-empty").textContent = "Choose a survey above, or start a new one."; $("#q-empty").classList.remove("hidden"); return; }
     $("#q-empty").textContent = "No quadrats yet. Record your first one on the Record tab.";
     $("#h-data").textContent = state.session.site;
     const qs = (await byIndex("quadrats", "sessionId", state.session.id)).sort((a, b) => a.quadrat - b.quadrat);
@@ -3215,7 +3239,7 @@ const APP_CONFIG = {
   }
   function renderSummary(sess, qs, seagrass, present) {
     const el = $("#sv-summary"); el.innerHTML = "";
-    el.classList.toggle("hidden", !qs.length);
+    $("#sv-summary-wrap").classList.toggle("hidden", !qs.length);
     if (!qs.length) return;
     const ds = qs.map(q => q.distance).filter(d => Number.isFinite(d));
     const pts = qs.filter(q => Number.isFinite(q.lat) && Number.isFinite(q.lon));
@@ -3248,6 +3272,17 @@ const APP_CONFIG = {
       el.append(" (" + best + " of " + qs.length + (tops.length > 1 ? " each" : "") + ").");
     }
   }
+  $("#btn-copy-summary").addEventListener("click", async () => {
+    const text = (state.session ? state.session.site + ": " : "") + $("#sv-summary").textContent.trim();
+    try { await navigator.clipboard.writeText(text); toast("Summary copied"); }
+    catch (e) { toast("Couldn't copy here. Select the text and copy it instead.", true); }
+  });
+  armButton($("#btn-rm-examples"), "Tap again to remove all examples", async () => {
+    const ex = (await all("sessions")).filter(x => x.example);
+    for (const x of ex) await deleteSurvey(x.id, true);
+    toast(ex.length === 1 ? "Example removed" : ex.length + " examples removed");
+    show("home");
+  });
   function goExport(targetId, openMore) {
     show("export");
     setTimeout(() => {
@@ -3338,6 +3373,9 @@ const APP_CONFIG = {
     const lg = $("#sv-legend"); lg.innerHTML = "";
     const ramp = document.createElement("span"); ramp.className = "sv-ramp"; ramp.style.background = "linear-gradient(90deg," + RAMP.join(",") + ")";
     lg.append(document.createTextNode(seagrass ? "0%" : "0"), ramp, document.createTextNode(seagrass ? "100% cover" : maxV + (maxV === 1 ? " species" : " species")));
+    if (sess.plan && sess.plan.kind !== "fixed" && Array.isArray(sess.plan.corners) && sess.plan.corners.length >= 3) {
+      const k = document.createElement("span"); k.className = "sv-area-key"; k.textContent = "dashed line: survey area"; lg.append(k);
+    }
     if (!placed.length) return;
     try { await loadLeaflet(); }
     catch (e) { const m = $("#sv-map"); m.classList.add("nomap"); m.textContent = "The map needs a connection the first time it's used."; return; }
@@ -3352,6 +3390,11 @@ const APP_CONFIG = {
     }
     sv.layer.clearLayers();
     const pts = [];
+    const area = sess.plan && sess.plan.kind !== "fixed" && Array.isArray(sess.plan.corners) && sess.plan.corners.length >= 3 ? sess.plan.corners : null;
+    if (area) { // the random-point survey area, behind the dots
+      L.polygon(area, { color: "#10181B", weight: 1.5, dashArray: "5 5", fillColor: "#2D6A4F", fillOpacity: .08, interactive: false }).addTo(sv.layer);
+      area.forEach(c => pts.push(c));
+    }
     placed.forEach(q => {
       const v = value(q);
       const m = L.circleMarker([q.lat, q.lon], { radius: 8, weight: 1.5, color: "#10181B", fillColor: rampColour(v / maxV), fillOpacity: .95 });
@@ -4299,11 +4342,12 @@ const APP_CONFIG = {
   });
 
   /* ---------- About and support ---------- */
-  // Appearance: Automatic (follow the phone), Light or Dark. Saved on this device only.
+  // Appearance: Automatic (follow the phone), Light, Dark or Bright sun. Saved on this device only.
   function applyTheme(t) {
-    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    const keep = t === "light" || t === "dark" || t === "sun";
+    if (keep) document.documentElement.dataset.theme = t;
     else delete document.documentElement.dataset.theme;
-    try { if (t === "light" || t === "dark") localStorage.setItem("qn-theme", t); else localStorage.removeItem("qn-theme"); } catch (e) {}
+    try { if (keep) localStorage.setItem("qn-theme", t); else localStorage.removeItem("qn-theme"); } catch (e) {}
   }
   setSeg("theme", document.documentElement.dataset.theme || "auto");
   $('.seg[data-name="theme"]').addEventListener("click", () => applyTheme(getSeg("theme")));
@@ -6835,6 +6879,8 @@ const APP_CONFIG = {
       show("survey");
       return;
     }
+    const lastSurveyor = await get("meta", "lastSurveyor"); // filled in from the last survey; stays on this phone
+    if (lastSurveyor && lastSurveyor.value && !$("#s-surveyor").value) $("#s-surveyor").value = lastSurveyor.value;
     const lastDesign = await get("meta", "lastDesign");
     if (lastDesign && lastDesign.value) {
       setSeg("design", lastDesign.value);
