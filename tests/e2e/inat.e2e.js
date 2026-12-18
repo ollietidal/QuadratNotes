@@ -15,7 +15,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.click("#btn-start-seagrass"); await page.fill("#s-site", "Porth Llŷn");
   await page.click('#survey-form button[type="submit"]'); await sleep(1500);
   // Q1: live GPS, two species, one photo
-  await page.fill("#f-cover", "40"); await page.click("text=Z. marina"); await page.click("text=Z. noltei");
+  await page.fill("#f-cover", "40"); await page.click("text=Z. marina"); await page.click("text=Z. noltii");
   await page.setInputFiles("#f-gallery", ROOT + "/docs/social-preview.jpg"); await sleep(800);
   await page.click("#btn-save"); await sleep(700); console.log("save:", await page.textContent("#toast"));
   // Q2: no position, one photo

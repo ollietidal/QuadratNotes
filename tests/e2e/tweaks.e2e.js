@@ -39,9 +39,9 @@ const count = (page, store, filter) => page.evaluate(([store, filter]) => new Pr
   await page.click('.tabs button[data-tab="home"]'); await sleep(200);
   await page.evaluate(() => { const d = document.querySelector("#view-home details"); if (d) d.open = true; });
   await page.click('.seg[data-name="theme"] button[data-value="sun"]'); await sleep(200);
-  check("Bright sun applied", (await page.evaluate(() => document.documentElement.dataset.theme)) === "sun");
+  check("Bright applied", (await page.evaluate(() => document.documentElement.dataset.theme)) === "sun");
   await page.reload(); await sleep(600);
-  check("Bright sun remembered", (await page.evaluate(() => document.documentElement.dataset.theme)) === "sun");
+  check("Bright remembered", (await page.evaluate(() => document.documentElement.dataset.theme)) === "sun");
   check("white background", (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(255, 255, 255)");
 
   // random area on the map, copy summary

@@ -77,7 +77,7 @@ dd { margin: 2px 0 8px; }
 <dl>
 <dt>Site, Date, Surveyor</dt><dd>The site name is used in file names and survey codes, e.g. <code>porth-llyn-2026-11-21</code>.</dd>
 <dt>Region</dt><dd>Sets which species are listed. For seagrass it's the seagrass bioregion; for rocky shore and saltmarsh choose NE Atlantic, or Elsewhere for broad groups. Custom surveys use a template instead (see below).</dd>
-<dt>Quadrat size</dt><dd>25 × 25 cm, 50 × 50 cm, 1 × 1 m, or Other for any square quadrat. Densities are worked out from this.</dd>
+<dt>Quadrat size</dt><dd>25 × 25 cm, 50 × 50 cm, 1 × 1 m, <span class="ui">Other square</span> for any square quadrat, or <span class="ui">Circle</span> for a hoop: enter its inside diameter and the app works out the area (56.4 cm gives about 0.25 m²). Densities are worked out from the area. Circular quadrats have no tap-the-squares grid, so enter cover as a %.</dd>
 <dt>Sampling design</dt><dd>How quadrats were placed: Random, Haphazard, Non-random, Along transects, Fixed plots or Other. Tap the <span class="ui">i</span> for definitions. Random and Fixed plots offer guidance to points (sections 6 and 7).</dd>
 <dt>Conditions</dt><dd>Optional and needs signal: <span class="ui">Get current conditions</span> looks up weather and a modelled tide for your location.</dd>
 </dl>
@@ -100,6 +100,9 @@ dd { margin: 2px 0 8px; }
 <p>Shore zone, optional height above chart datum, substrate and whether the quadrat is in a rock pool. Seaweeds and attached animals are recorded as % cover in a canopy layer and an understorey layer (each up to 100%, with bare rock counting towards the understorey); mobile animals like limpets and topshells as counts. Species stay listed from quadrat to quadrat, and a species left at 0 is recorded as absent.</p>
 <h3>Saltmarsh</h3>
 <p>Marsh zone, optional elevation, % cover of each plant (plants overlap, so totals can exceed 100%), with the Domin class shown. Below 4% cover, pick few, several or many plants. Also bare ground, litter and strandline, vegetation height and grazing or trampling.</p>
+
+<h3 id="subsample">Counting part of a quadrat</h3>
+<p>When there are too many to count (hundreds of <i>Z. noltii</i> shoots, mud snails, small periwinkles), count part of the quadrat instead. Under seagrass shoot counts, rocky shore counts and custom-survey counts, set <span class="ui">Counted</span> to <span class="ui">Half</span>, <span class="ui">A quarter</span> or <span class="ui">1 small square (1/25)</span>, one of the 25 grid squares. Enter the number you actually counted; the app shows the estimate for the whole quadrat and per m². The choice is remembered for that species for the rest of the survey. Circular quadrats offer half and a quarter only. Exports keep your raw count and add the fraction counted, the area counted and the scaled figures. (Mudflat counts have their own <span class="ui">Counted in</span> box with sizes in cm.)</p>
 
 <h3 id="custom">Custom survey</h3>
 <p>For any other habitat, on land or water: a meadow, dune slack, heath or school field. You make a <strong>template</strong> with your own species list and choose one way to score them:</p>
@@ -181,7 +184,7 @@ dd { margin: 2px 0 8px; }
 <dt>The map is blank</dt><dd>Map images need signal. Without it, points, outlines, the arrow and recording still work; set up areas and points before you lose signal.</dd>
 <dt>An import says the file has grid coordinates</dt><dd>Convert to latitude and longitude in decimal degrees first, for example in QGIS (save as GeoJSON or KML in WGS 84).</dd>
 <dt>A photo has no location in the export</dt><dd>Photos take their location from the quadrat. If the quadrat had no GPS position, the photo has none either.</dd>
-<dt>The app is dark (or light) when I don't want it to be, or hard to read in sunshine</dt><dd>It follows your phone's light or dark setting. To choose, open <span class="ui">About QuadratNotes</span> at the bottom of the home screen and pick <span class="ui">Light</span>, <span class="ui">Dark</span> or <span class="ui">Bright sun</span> under Appearance. Bright sun is black on white with stronger borders, the easiest to read outdoors. The choice stays on this phone.</dd>
+<dt>The app is dark (or light) when I don't want it to be, or hard to read in sunshine</dt><dd>It follows your phone's light or dark setting. To choose, open <span class="ui">About QuadratNotes</span> at the bottom of the home screen and pick <span class="ui">Light</span>, <span class="ui">Dark</span> or <span class="ui">Bright</span> under Appearance (<span class="ui">Auto</span> follows your phone). Bright is black on white with stronger borders, the easiest to read outdoors. The choice stays on this phone.</dd>
 <dt>I gave two quadrats the same number</dt><dd>The app warns you when you save a quadrat with a number that's already used in the survey. Change the number, or tap Save again if you really do want both.</dd>
 <dt>"New version ready"</dt><dd>An update has been downloaded. Tap <span class="ui">Reload</span> once you've saved the quadrat you're on.</dd>
 <dt>My surveys have disappeared</dt><dd>On iPhone, Safari can clear data for websites that haven't been opened for a while; add the app to the Home Screen to prevent this. Restore your latest backup from the Export tab.</dd>

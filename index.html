@@ -285,6 +285,10 @@ textarea { min-height: 88px; resize: vertical; }
 .example-pick .linkish { font-size: inherit; color: var(--ink); }
 .example-pick p { margin: 4px 0; }
 .survey-view { margin: 0 0 18px; }
+.circle-only, .cover-read .circle-only { display: none; }
+body.q-circle .circle-only { display: inline; }
+body.q-circle .cover-read .circle-only { display: block; }
+body.q-circle .sq-only, body.q-circle #grid, body.q-circle .gbtn { display: none; }
 .sv-summary-wrap { margin: -6px 0 14px; }
 .sv-summary { margin: 0 0 2px; font-size: 1rem; }
 .sv-copy { font-size: .9rem; padding: 0; }
@@ -551,6 +555,9 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 .loc-card ol { margin: 0 0 12px; padding-left: 1.3em; }
 .loc-card li { margin-bottom: 6px; }
 .density { color: var(--muted); font-size: .9rem; margin-top: 4px; min-height: 1.3em; }
+.sub-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: .9rem; color: var(--muted); }
+.sub-line .sub-sel { width: auto; min-height: 36px; padding: 4px 8px; font-size: .9rem; }
+.rrow .sub-line { flex-basis: 100%; }
 .height-add { display: flex; gap: 10px; }
 .height-add input { flex: 1; min-width: 0; }
 .heights { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -775,8 +782,8 @@ details.about-box, details.about-box * { box-sizing: border-box; }
     <p>Everything you record stays on this device. There are no accounts, no tracking and no analytics, and nothing leaves your phone unless you export it yourself. <a href="privacy.html">Privacy notice</a>.</p>
     <p>If you send feedback from the field-testers note, only your rating, what you type and the app version are sent.</p>
     <p>If you tap Get current conditions, your approximate location (to about 1 km) is sent to Open-Meteo to look up the weather and tide. Weather and tide data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>
-    <div class="theme-pick"><p id="theme-label"><strong>Appearance</strong> <span class="hint">Automatic follows your phone's light or dark setting. Bright sun is the strongest contrast, for reading outdoors.</span></p>
-      <div class="seg" data-name="theme" role="group" aria-labelledby="theme-label"><button type="button" data-value="auto" aria-pressed="true">Automatic</button><button type="button" data-value="light" aria-pressed="false">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button><button type="button" data-value="sun" aria-pressed="false">Bright sun</button></div></div>
+    <div class="theme-pick"><p id="theme-label"><strong>Appearance</strong> <span class="hint">Auto follows your phone's light or dark setting. Bright is the strongest contrast, for reading in sunshine.</span></p>
+      <div class="seg" data-name="theme" role="group" aria-labelledby="theme-label"><button type="button" data-value="auto" aria-pressed="true">Auto</button><button type="button" data-value="light" aria-pressed="false">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button><button type="button" data-value="sun" aria-pressed="false">Bright</button></div></div>
     <p class="hidden" id="cover-link-wrap"><button class="linkish" type="button" id="btn-cover">Cover calibration (coming soon)</button>: share quadrat photos to help build it.</p>
     <p><strong>How to cite:</strong> <span id="cite-text"></span> <button class="linkish" type="button" id="btn-copy-cite">Copy</button></p>
     <p>&copy; 2026 Oliver R Thomas. The code is free and open source under the <a href="LICENSE.txt" target="_blank" rel="noopener">MIT licence</a>; the QuadratNotes name and logo are not covered by it.</p>
@@ -843,11 +850,17 @@ details.about-box, details.about-box * { box-sizing: border-box; }
         <button type="button" data-value="0.0625">25 × 25 cm</button>
         <button type="button" data-value="0.25" aria-pressed="true">50 × 50 cm</button>
         <button type="button" data-value="1">1 × 1 m</button>
-        <button type="button" data-value="custom">Other</button>
+        <button type="button" data-value="custom">Other square</button>
+        <button type="button" data-value="circle">Circle</button>
       </div>
       <div class="size-custom hidden" id="qsize-custom">
         <label for="s-side">Side length <span class="hint">cm, for a square quadrat</span></label>
         <input type="number" id="s-side" inputmode="decimal" min="1" step="any">
+      </div>
+      <div class="size-custom hidden" id="qsize-circle">
+        <label for="s-diam">Diameter <span class="hint">cm, across the inside of the hoop. 56.4 cm gives about 0.25 m², 112.8 cm about 1 m².</span></label>
+        <input type="number" id="s-diam" inputmode="decimal" min="1" step="any">
+        <p class="hint" id="s-diam-area"></p>
       </div>
     </div>
     <div class="field">
@@ -1157,7 +1170,8 @@ details.about-box, details.about-box * { box-sizing: border-box; }
       <div class="grid" id="grid" role="group" aria-label="Quadrat grid, 25 squares, each 4 percent"></div>
       <div class="cover-read">
         <div class="cover-big" id="cover-big" aria-live="polite">–</div>
-        <span class="hint">Tap squares with seagrass</span>
+        <span class="hint sq-only">Tap squares with seagrass</span>
+        <span class="hint circle-only">Circular quadrat: enter cover below</span>
       </div>
     </div>
     <div class="cover-fine">
@@ -1694,7 +1708,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.23.0",
+  version: "0.24.0",
   supportUrl: "https://ko-fi.com/quadratnotes",
   photoShareUrl: "https://quadratnotes-photos.quadratnotes.workers.dev",   // address of the photo upload service (services/photo-upload); empty hides photo sharing and Cover calibration    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
@@ -1722,7 +1736,14 @@ const APP_CONFIG = {
   const pad = n => String(n).padStart(2, "0");
   // GPS accuracy: centimetres below 1 m and tenths below 10 m, so external DGPS/RTK receivers aren't rounded to 0.
   const accR = a => a == null ? null : a < 1 ? Math.round(a * 100) / 100 : a < 10 ? Math.round(a * 10) / 10 : Math.round(a);
-  const sizeLabel = s => { const c = s.quadratSideCm; return (c >= 100 && c % 100 === 0) ? (c / 100) + " × " + (c / 100) + " m" : c + " × " + c + " cm"; };
+  // Quadrat size: squares by side (quadratSideCm); circles by diameter (quadratShape "circle", quadratDiameterCm).
+  const isCircle = s => !!s && s.quadratShape === "circle";
+  const hasSize = s => !!s && !!(s.quadratSideCm || s.quadratDiameterCm);
+  const circleAreaM2 = d => Number((Math.PI * (d / 200) ** 2).toFixed(4));
+  const sizeLabel = s => {
+    if (isCircle(s)) return "circular (" + s.quadratDiameterCm + " cm across" + (s.quadratAreaM2 ? ", " + Number(s.quadratAreaM2.toFixed(3)) + " m²" : "") + ")";
+    const c = s.quadratSideCm; return (c >= 100 && c % 100 === 0) ? (c / 100) + " × " + (c / 100) + " m" : c + " × " + c + " cm";
+  };
 
   /* ---------- Storage (IndexedDB, on device) ---------- */
   let dbPromise;
@@ -1795,7 +1816,7 @@ const APP_CONFIG = {
         if (name === "tmeasure") { $("#t-scale-seg").classList.toggle("hidden", b.dataset.value !== "scale"); $("#t-counts-field").classList.toggle("hidden", b.dataset.value === "count"); }
         if (name === "habitat") setSurveyHabitat(b.dataset.value);
         if (name === "dwc-precision") renderDwcSummary();
-        if (name === "qsize") $("#qsize-custom").classList.toggle("hidden", b.dataset.value !== "custom");
+        if (name === "qsize") { $("#qsize-custom").classList.toggle("hidden", b.dataset.value !== "custom"); $("#qsize-circle").classList.toggle("hidden", b.dataset.value !== "circle"); }
         if (name === "planmode") renderPlanPanel();
         return;
       }
@@ -1885,11 +1906,12 @@ const APP_CONFIG = {
   const niceDate = iso => { const d = new Date(iso + "T12:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 
   function renderHeader() {
+    document.body.classList.toggle("q-circle", isCircle(state.session)); // circles: no square tap-grid, cover as a %
     if (state.session) {
       $("#top-site").textContent = state.session.site;
       const d = new Date(state.session.date + "T12:00:00");
       $("#top-date").textContent = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) + (state.session.surveyor ? ", " + state.session.surveyor : "");
-      $("#cover-size").textContent = state.session.quadratSideCm ? "in a " + sizeLabel(state.session) + " quadrat" : "";
+      $("#cover-size").textContent = hasSize(state.session) ? "in a " + sizeLabel(state.session).replace(/^circular \((.*)\)$/, "circular quadrat, $1").replace(/^(?!circular)(.*)$/, "$1 quadrat") : "";
     } else {
       $("#top-site").textContent = "No survey open";
       $("#top-date").textContent = "Start a survey to record quadrats";
@@ -1898,6 +1920,8 @@ const APP_CONFIG = {
 
   /* ---------- Surveys ---------- */
   $("#s-date").value = today();
+  $("#s-diam").addEventListener("input", () => { const d = num($("#s-diam").value);
+    $("#s-diam-area").textContent = d > 0 ? "Area: " + Number(circleAreaM2(d).toFixed(3)) + " m²" : ""; });
   $("#survey-form").addEventListener("submit", async e => {
     e.preventDefault();
     // Random points need your position for the map, so ask straight away while the tap still counts as permission.
@@ -1908,8 +1932,11 @@ const APP_CONFIG = {
     const site = $("#s-site").value.trim();
     if (!site) { toast("Add a site name", true); return; }
     const qsel = getSeg("qsize") || "0.25";
-    let side;
-    if (qsel === "custom") {
+    let side = null, diam = null;
+    if (qsel === "circle") {
+      diam = num($("#s-diam").value);
+      if (!diam || diam <= 0) { toast("Add the hoop's diameter in cm", true); $("#s-diam").focus(); return; }
+    } else if (qsel === "custom") {
       side = num($("#s-side").value);
       if (!side || side <= 0) { toast("Add the quadrat side length in cm", true); $("#s-side").focus(); return; }
     } else {
@@ -1940,7 +1967,8 @@ const APP_CONFIG = {
       design: getSeg("design"),
       designOther: getSeg("design") === "other" ? $("#s-design-other").value.trim() : "",
       quadratSideCm: side,
-      quadratAreaM2: Number((side * side / 10000).toFixed(4)),
+      quadratAreaM2: diam ? circleAreaM2(diam) : Number((side * side / 10000).toFixed(4)),
+      ...(diam ? { quadratShape: "circle", quadratDiameterCm: diam } : {}),
       conditions: state.conditions || null,
       created: new Date().toISOString()
     };
@@ -1956,8 +1984,8 @@ const APP_CONFIG = {
     await openSession(session);
     if (wantPlan) openPlan(false);
     if (wantFixed) openFixed();
-    $("#s-site").value = ""; $("#s-notes").value = ""; $("#s-side").value = "";
-    setSeg("qsize", "0.25"); $("#qsize-custom").classList.add("hidden");
+    $("#s-site").value = ""; $("#s-notes").value = ""; $("#s-side").value = ""; $("#s-diam").value = ""; $("#s-diam-area").textContent = "";
+    setSeg("qsize", "0.25"); $("#qsize-custom").classList.add("hidden"); $("#qsize-circle").classList.add("hidden");
     state.conditions = null;
     $("#cond-card").classList.add("hidden");
     toast(wantPlan ? "Survey started. Now mark the survey area" : wantFixed ? "Survey started. Now add your points" : "Survey started");
@@ -2014,7 +2042,7 @@ const APP_CONFIG = {
       name.textContent = s.site;
       const sub = document.createElement("span");
       const n = counts[s.id] || 0;
-      sub.textContent = niceDate(s.date) + ", " + n + (n === 1 ? " quadrat" : " quadrats") + (s.quadratSideCm ? ", " + sizeLabel(s) : "") + (habitatOf(s) === "rocky" ? ", rocky shore, " + RK_REGION_NAME[rkRegionOf(s)] : habitatOf(s) === "custom" ? ", custom: " + (tplOf(s) ? tplOf(s).name : "") : (s.region && habitatOf(s) === "seagrass" ? ", " + regionLabel(s.region) : ""));
+      sub.textContent = niceDate(s.date) + ", " + n + (n === 1 ? " quadrat" : " quadrats") + (hasSize(s) ? ", " + sizeLabel(s) : "") + (habitatOf(s) === "rocky" ? ", rocky shore, " + RK_REGION_NAME[rkRegionOf(s)] : habitatOf(s) === "custom" ? ", custom: " + (tplOf(s) ? tplOf(s).name : "") : (s.region && habitatOf(s) === "seagrass" ? ", " + regionLabel(s.region) : ""));
       info.append(name, sub);
       li.append(info);
       const btns = document.createElement("span");
@@ -2059,7 +2087,43 @@ const APP_CONFIG = {
   };
   const regionOf = sess => (sess && SPECIES[sess.region]) ? sess.region : "tna";
   const regionLabel = id => { const r = REGIONS.find(x => x.id === id); return r ? r.name : ""; };
-  const shortName = n => { const p = n.split(" "); return (p.length > 1 && /^[A-Z][a-z]+$/.test(p[0])) ? p[0][0] + ". " + p.slice(1).join(" ") : n; };
+  // On screen only: Ollie's choice of spelling for dwarf eelgrass. Stored names and every export keep
+  // WoRMS's "Zostera noltei", so Darwin Core and the species tables still match WoRMS and OBIS.
+  const SCREEN_NAMES = { "Zostera noltei": "Zostera noltii" };
+  const displayName = n => SCREEN_NAMES[n] || n;
+  // Sub-sampling: counting only part of a quadrat (e.g. a quarter for dense shoots, snails or barnacles).
+  // frac is the share counted: null = whole quadrat. Remembered per species for the open survey.
+  const SUB_FRACS = [[0.5, "Half"], [0.25, "A quarter"], [0.04, "1 small square (1/25)"]];
+  const subFracs = () => SUB_FRACS.filter(([f]) => !(f === 0.04 && state.session && isCircle(state.session)));
+  const subMem = {};
+  const subKey = k => (state.session ? state.session.id : "") + "|" + k;
+  const fracOk = f => typeof f === "number" && SUB_FRACS.some(([x]) => x === f);
+  const fracWord = f => f === 0.5 ? "½" : f === 0.25 ? "¼" : f === 0.04 ? "1/25" : "";
+  // Build the "Counted" line under a count. x.frac holds the choice; opts.perM2 adds a per m² figure.
+  function subLine(x, key, label, getCount, opts) {
+    opts = opts || {};
+    if (x.frac === undefined) { const m = subMem[subKey(key)]; x.frac = subFracs().some(([f]) => f === m) ? m : null; }
+    const line = document.createElement("div"); line.className = "few sub-line";
+    const lab = document.createElement("span"); lab.className = "sub-lab"; lab.textContent = "Counted";
+    const sel = document.createElement("select"); sel.className = "sub-sel";
+    sel.setAttribute("aria-label", "Part of the quadrat counted for " + label);
+    [["", "Whole quadrat"]].concat(subFracs().map(([f, l]) => [String(f), l])).forEach(([v, l]) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = l; sel.append(o); });
+    sel.value = x.frac ? String(x.frac) : "";
+    const out = document.createElement("span"); out.className = "sub-out";
+    const refresh = () => {
+      const c = getCount(), a = state.session && state.session.quadratAreaM2;
+      if (!x.frac || c === null || c === undefined) { out.textContent = ""; return; }
+      out.textContent = "≈ " + Math.round(c / x.frac) + " " + (opts.unit || "") + (opts.unit ? " " : "") + "per quadrat" +
+        (opts.perM2 && a ? ", " + Math.round(c / (a * x.frac)) + " per m²" : "");
+    };
+    sel.addEventListener("change", () => { x.frac = sel.value ? Number(sel.value) : null; subMem[subKey(key)] = x.frac; refresh(); if (opts.onChange) opts.onChange(); });
+    line.append(lab, sel, out); refresh();
+    return { el: line, refresh };
+  }
+  // Fields stored on a count when part of the quadrat was counted.
+  const subFields = (frac, area) => fracOk(frac) ? { subFrac: frac, subArea: area ? Number((area * frac).toFixed(4)) : null } : {};
+  const shortName = n0 => { const n = displayName(n0), p = n.split(" "); return (p.length > 1 && /^[A-Z][a-z]+$/.test(p[0])) ? p[0][0] + ". " + p.slice(1).join(" ") : n; };
   function speciesList(sp) {
     if (Array.isArray(sp)) return sp;
     if (!sp) return [];
@@ -2101,7 +2165,7 @@ const APP_CONFIG = {
         const em = document.createElement("em");
         em.textContent = shortName(value);
         b.append(em);
-        b.setAttribute("aria-label", value);
+        b.setAttribute("aria-label", displayName(value));
       } else {
         b.textContent = value;
       }
@@ -2280,7 +2344,7 @@ const APP_CONFIG = {
       const t = taxonData(name);
       const card = document.createElement("div");
       card.className = "taxon";
-      const h = document.createElement("h3"); h.textContent = name; card.append(h);
+      const h = document.createElement("h3"); h.textContent = displayName(name); card.append(h);
       const id = "tx" + idx;
       card.insertAdjacentHTML("beforeend",
         '<div class="row"><div class="field"><label for="' + id + 'c">Cover <span class="hint">% of quadrat</span></label><div class="with-grid"><input type="number" id="' + id + 'c" inputmode="decimal" min="0" max="100" step="any"></div></div>' +
@@ -2289,7 +2353,9 @@ const APP_CONFIG = {
       const cIn = card.querySelector("#" + id + "c"), sIn = card.querySelector("#" + id + "s"), hIn = card.querySelector("#" + id + "h");
       hIn.dataset.name = name;
       const dens = card.querySelectorAll(".density")[0], chips = card.querySelector(".heights"), hSum = card.querySelectorAll(".density")[1];
-      const showDensity = () => { dens.textContent = (t.shoots !== null && area) ? "About " + Math.round(t.shoots / area) + " shoots per m²" : ""; };
+      const showDensity = () => { const f = t.frac || 1; dens.textContent = (t.shoots !== null && area) ? "About " + Math.round(t.shoots / (area * f)) + " shoots per m²" : ""; sub.refresh(); };
+      const sub = subLine(t, name, displayName(name) + " shoots", () => t.shoots, { unit: "shoots", onChange: () => showDensity() });
+      dens.before(sub.el);
       cIn.value = t.cover ?? ""; sIn.value = t.shoots ?? "";
       cIn.addEventListener("input", () => { const v = num(cIn.value); t.cover = v === null ? null : Math.max(0, Math.min(100, v)); t.cells = null; updateTaxaSum(); });
       // Grid for this species, like rocky shore and saltmarsh: squares used by the other species are shaded.
@@ -2323,11 +2389,11 @@ const APP_CONFIG = {
     if (!wasMulti && names.length >= 2) {
       const first = taxonData(names[0]);
       const sh = num($("#f-shoots").value);
-      if (first.shoots === null && sh !== null) first.shoots = sh;
+      if (first.shoots === null && sh !== null) { first.shoots = sh; if (first.frac === undefined) first.frac = state.shootSub.frac; }
       if (!first.heights.length && state.heights.length) first.heights = state.heights.slice();
     } else if (wasMulti && names.length === 1) {
       const t = taxonData(names[0]);
-      if (num($("#f-shoots").value) === null && t.shoots !== null) { $("#f-shoots").value = t.shoots; updateDensity(); }
+      if (num($("#f-shoots").value) === null && t.shoots !== null) { $("#f-shoots").value = t.shoots; renderShootSub(t.frac ?? null); }
       if (!state.heights.length && t.heights.length) { state.heights = t.heights.slice(); renderHeights(); }
     }
     $("#taxa-cards").dataset.key = "";
@@ -2385,10 +2451,21 @@ const APP_CONFIG = {
     w.classList.toggle("hidden", !msg);
   }
   $("#f-cover").addEventListener("input", e => setCover(num(e.target.value), true));
+  // Single-species shoot count: "Counted" line rebuilt each time the form opens (options depend on the survey).
+  state.shootSub = { frac: undefined }; let shootSubUI = null;
+  function renderShootSub(frac) {
+    state.shootSub = { frac };
+    const old = $("#shoot-sub"); if (old) old.remove();
+    shootSubUI = subLine(state.shootSub, "shoots", "seagrass shoots", () => num($("#f-shoots").value), { unit: "shoots", onChange: () => updateDensity() });
+    shootSubUI.el.id = "shoot-sub";
+    $("#density").before(shootSubUI.el);
+    updateDensity();
+  }
   function updateDensity() {
     const n = num($("#f-shoots").value);
-    const a = state.session && state.session.quadratAreaM2;
-    $("#density").textContent = (n !== null && a) ? "About " + Math.round(n / a) + " shoots per m²" : "";
+    const a = state.session && state.session.quadratAreaM2, f = state.shootSub.frac || 1;
+    $("#density").textContent = (n !== null && a) ? "About " + Math.round(n / (a * f)) + " shoots per m²" : "";
+    if (shootSubUI) shootSubUI.refresh();
   }
   $("#f-shoots").addEventListener("input", updateDensity);
   $("#f-algae").addEventListener("input", checkAlgae);
@@ -2769,6 +2846,7 @@ const APP_CONFIG = {
     if (sp) rows.push(["Species", sp]);
     if (m.seagrassCover != null) rows.push(["Your cover estimate", m.seagrassCover + "%"]);
     if (m.quadratSideCm) rows.push(["Quadrat", sizeLabel({ quadratSideCm: m.quadratSideCm, quadratAreaM2: m.quadratAreaM2 })]);
+    else if (m.quadratAreaM2) rows.push(["Quadrat", m.quadratAreaM2 + " m²"]);
     if (m.region) rows.push(["Region", m.region]);
     if (m.grid) rows.push(["Location", "rounded to about 50 km"]);
     if (m.month) rows.push(["Month", new Date(m.month + "-15T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" })]);
@@ -2941,7 +3019,7 @@ const APP_CONFIG = {
     $("#editing-bar").classList.add("hidden");
     $("#btn-save").textContent = "Save quadrat";
     renderNav();
-    updateDensity();
+    renderShootSub(undefined);
     state.heights = [];
     renderHeights();
     state.gpsMode = "live";
@@ -3001,9 +3079,11 @@ const APP_CONFIG = {
       if (taxaCoverSum() > 100 && !gridOverlap()) { toast("Species cover adds up to more than 100%. Check the values.", true); return; }
     }
     const taxa = multi
-      ? mNames.map(n => { const t = taxonData(n); return { name: n, cover: t.cover, shoots: t.shoots, heights: t.heights.slice(), cells: Array.isArray(t.cells) ? t.cells.slice().sort((a, b) => a - b) : null }; })
-      : mNames.length === 1 ? [{ name: mNames[0], cover: state.cover, shoots: num($("#f-shoots").value), heights: state.heights.slice() }] : [];
-    const shootVals = taxa.map(t => t.shoots).filter(v => v !== null && v !== undefined);
+      ? mNames.map(n => { const t = taxonData(n); return { name: n, cover: t.cover, shoots: t.shoots, ...(t.shoots != null ? subFields(t.frac, state.session.quadratAreaM2) : {}), heights: t.heights.slice(), cells: Array.isArray(t.cells) ? t.cells.slice().sort((a, b) => a - b) : null }; })
+      : mNames.length === 1 ? [{ name: mNames[0], cover: state.cover, shoots: num($("#f-shoots").value), ...(num($("#f-shoots").value) != null ? subFields(state.shootSub.frac, state.session.quadratAreaM2) : {}), heights: state.heights.slice() }] : [];
+    // Quadrat-level total: whole-quadrat estimate when part was counted.
+    const shootVals = taxa.map(t => t.shoots == null ? null : t.subFrac ? Math.round(t.shoots / t.subFrac) : t.shoots).filter(v => v !== null && v !== undefined);
+    const singleSub = !multi && num($("#f-shoots").value) != null ? subFields(state.shootSub.frac, state.session.quadratAreaM2) : {};
     const allHeights = taxa.reduce((a, t) => a.concat(t.heights), []);
     specific = {
       habitat: "seagrass",
@@ -3012,6 +3092,7 @@ const APP_CONFIG = {
       species: currentSpecies(),
       taxa,
       shoots: multi ? (shootVals.length ? shootVals.reduce((a, b) => a + b, 0) : null) : num($("#f-shoots").value),
+      shootFrac: multi ? null : (singleSub.subFrac || null),
       heights: multi ? allHeights : state.heights.slice(),
       height: (multi ? allHeights : state.heights).length ? Number(((multi ? allHeights : state.heights).reduce((a, b) => a + b, 0) / (multi ? allHeights : state.heights).length).toFixed(1)) : null,
       epiphytes: getSeg("epiphytes"),
@@ -3084,11 +3165,11 @@ const APP_CONFIG = {
     $("#f-cover").value = q.cover;
     state.taxa = new Map();
     if (Array.isArray(q.taxa) && q.taxa.length >= 2) {
-      q.taxa.forEach(t => state.taxa.set(t.name, { cover: t.cover ?? null, shoots: t.shoots ?? null, heights: (t.heights || []).slice(), cells: Array.isArray(t.cells) ? t.cells.slice() : null }));
+      q.taxa.forEach(t => state.taxa.set(t.name, { cover: t.cover ?? null, shoots: t.shoots ?? null, frac: fracOk(t.subFrac) ? t.subFrac : null, heights: (t.heights || []).slice(), cells: Array.isArray(t.cells) ? t.cells.slice() : null }));
     }
     const multiRec = Array.isArray(q.taxa) && q.taxa.length >= 2;
     $("#f-shoots").value = multiRec ? "" : (q.shoots ?? "");
-    updateDensity();
+    renderShootSub(!multiRec && fracOk(q.shootFrac) ? q.shootFrac : null);
     $("#f-height").value = "";
     state.heights = multiRec ? [] : (Array.isArray(q.heights) ? q.heights.slice() : (q.height != null ? [q.height] : []));
     renderHeights();
@@ -3229,7 +3310,7 @@ const APP_CONFIG = {
   function appendNames(el, names) {
     names.forEach((n, i) => {
       if (i) el.append(i === names.length - 1 ? " and " : ", ");
-      if (isHigherTaxon(n)) el.append(n); else { const e = document.createElement("i"); e.textContent = n; el.append(e); }
+      if (isHigherTaxon(n)) el.append(n); else { const e = document.createElement("i"); e.textContent = displayName(n); el.append(e); }
     });
   }
   function metresBetween(a, b) {
@@ -3258,7 +3339,7 @@ const APP_CONFIG = {
       qs.forEach(q => (q.species || []).filter(n => n !== "None").forEach(n => counts.set(n, (counts.get(n) || 0) + 1)));
       const sp = [...counts.entries()].sort((a, b) => b[1] - a[1]);
       if (sp.length > 1) sp.slice(0, 3).forEach(([n, c], i) => { if (i) el.append(i === Math.min(3, sp.length) - 1 ? " and " : ", ");
-        const e = document.createElement("i"); e.textContent = n; el.append(e, " in " + c); });
+        const e = document.createElement("i"); e.textContent = displayName(n); el.append(e, " in " + c); });
       if (sp.length > 1) el.append(".");
     } else {
       const counts = new Map();
@@ -3354,7 +3435,7 @@ const APP_CONFIG = {
       const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Bar chart of how many quadrats each species was found in" });
       rows.forEach(([name, c], i) => {
         const y = i * rowH + 2, w = (W - L0 - 36) * c / qs.length;
-        const label = name.length > 24 ? name.slice(0, 23) + "…" : name;
+        const shown = displayName(name), label = shown.length > 24 ? shown.slice(0, 23) + "…" : shown;
         const t = svgEl("text", { x: L0 - 8, y: y + 14, "text-anchor": "end", class: "sv-name" }, label);
         if (!isHigherTaxon(name)) t.setAttribute("font-style", "italic");
         svg.append(t, svgEl("rect", { x: L0, y: y + 3, width: Math.max(2, w), height: rowH - 8, class: "sv-bar", rx: 2 }),
@@ -3402,7 +3483,7 @@ const APP_CONFIG = {
       const t = document.createElement("b"); t.textContent = "Q" + q.quadrat + (seagrass ? ": " + v + "% cover" : ": " + v + (v === 1 ? " species" : " species"));
       pop.append(t);
       const sp = seagrass ? (q.species || []).filter(n => n !== "None") : present(q);
-      if (sp.length) { const e = document.createElement(seagrass ? "i" : "span"); e.textContent = sp.slice(0, 4).join(", ") + (sp.length > 4 ? "…" : ""); pop.append(e); }
+      if (sp.length) { const e = document.createElement(seagrass ? "i" : "span"); e.textContent = sp.slice(0, 4).map(displayName).join(", ") + (sp.length > 4 ? "…" : ""); pop.append(e); }
       const open = document.createElement("button"); open.type = "button"; open.className = "linkish"; open.textContent = "Open quadrat";
       open.addEventListener("click", () => editQuadrat(q.id));
       pop.append(open);
@@ -3493,7 +3574,7 @@ const APP_CONFIG = {
   }
 
   /* ---------- Export ---------- */
-  const COLS = ["survey_id", "quadrat_id", "site", "surveyor", "survey_date", "habitat", "survey_template", "region", "quadrat_side_cm", "quadrat_area_m2", "sampling_design", "survey_area_m2",
+  const COLS = ["survey_id", "quadrat_id", "site", "surveyor", "survey_date", "habitat", "survey_template", "region", "quadrat_shape", "quadrat_side_cm", "quadrat_diameter_cm", "quadrat_area_m2", "sampling_design", "survey_area_m2",
     "conditions_time", "weather", "air_temp_c", "wind_speed_kmh", "wind_from", "wind_gust_kmh", "pressure_hpa", "tide_height_m_msl", "tide_state",
     "quadrat", "transect", "distance_from_start_m", "plot_id", "point_id", "planned_latitude", "planned_longitude", "distance_from_point_m", "recorded_at", "latitude", "longitude", "gps_accuracy_m", "gps_altitude_m", "gps_altitude_accuracy_m", "seagrass_cover_pct", "n_species", "epiphytes",
     "algae_cover_pct", "sediment", "zone", "height_above_cd_m", "elevation_m", "substrate", "rock_pool", "bare_rock_pct", "canopy_total_pct", "understorey_total_pct",
@@ -3501,7 +3582,7 @@ const APP_CONFIG = {
     "boot_sink_cm", "black_layer_depth_cm", "surface_water_pct", "ripples", "core_id", "cover_grid_squares", "bare_grid_squares",
     "photo_files", "notes"];
   const SP_COLS = ["survey_id", "quadrat_id", "site", "survey_date", "habitat", "quadrat", "species", "evidence", "layer", "species_cover_pct", "domin", "braun_blanquet", "presence",
-    "count", "subsample_area_m2", "count_per_quadrat", "count_density_m2", "shoot_count", "shoot_density_m2", "canopy_height_mean_cm", "canopy_height_n", "canopy_heights_cm", "grid_squares", "grid_squares_n"];
+    "count", "subsample_fraction", "subsample_area_m2", "count_per_quadrat", "count_density_m2", "shoot_count", "shoot_count_per_quadrat", "shoot_density_m2", "canopy_height_mean_cm", "canopy_height_n", "canopy_heights_cm", "grid_squares", "grid_squares_n"];
   // Grid squares numbered 1–25, row by row from the top-left of the on-screen grid.
   const sqText = cells => Array.isArray(cells) ? cells.map(i => i + 1).join(";") : null;
   const COND_COLS = ["conditions_time", "weather", "air_temp_c", "wind_speed_kmh", "wind_from", "wind_gust_kmh", "pressure_hpa", "tide_height_m_msl", "tide_state"];
@@ -3523,7 +3604,7 @@ const APP_CONFIG = {
     if (Array.isArray(q.taxa)) return q.taxa;
     const names = speciesList(q.species).filter(x => x !== "None");
     const hs = Array.isArray(q.heights) ? q.heights : (q.height != null ? [q.height] : []);
-    if (names.length === 1) return [{ name: names[0], cover: q.cover, shoots: q.shoots, heights: hs }];
+    if (names.length === 1) return [{ name: names[0], cover: q.cover, shoots: q.shoots, subFrac: q.shootFrac || null, heights: hs }];
     return names.map(n => ({ name: n, cover: null, shoots: null, heights: [] }));
   }
   function csvCell(v) {
@@ -3565,14 +3646,14 @@ const APP_CONFIG = {
           const sp = tx.filter(t => sg || isPresent(t)).map(t => t.name).filter(Boolean);
           f.meta = { lat: q.lat, lon: q.lon, acc: q.acc, when: q.recordedAt ? new Date(q.recordedAt) : null,
             desc: (sp.length ? sp.join(", ") + ". " : "") + (sg && q.cover != null ? "Seagrass cover " + q.cover + "%. " : "") +
-              s.site + ", quadrat " + q.quadrat + " (" + qid + ")" + (s.quadratSideCm ? ", " + sizeLabel(s).replace("×", "x") + " quadrat" + (area ? " (" + area + " m2)" : "") : "") +
+              s.site + ", quadrat " + q.quadrat + " (" + qid + ")" + (isCircle(s) ? ", circular quadrat " + s.quadratDiameterCm + " cm across" + (area ? " (" + area + " m2)" : "") : s.quadratSideCm ? ", " + sizeLabel(s).replace("×", "x") + " quadrat" + (area ? " (" + area + " m2)" : "") : "") +
               ", " + (cu && tpl ? tpl.name : HABITAT_NAME[hab].toLowerCase()) + " survey. Recorded with QuadratNotes." };
           delete f.q;
         });
         const vh = q.vegHeights || [];
         const cond = condCells(s.conditions);
         const qrow = { survey_id: code, quadrat_id: qid, site: s.site, surveyor: s.surveyor, survey_date: s.date, habitat: HABITAT_NAME[hab], survey_template: tpl ? tpl.name : null,
-          region: sg ? (s.region ? regionLabel(s.region) : null) : cu ? null : RK_REGION_NAME[rkRegionOf(s)], quadrat_side_cm: s.quadratSideCm || null, quadrat_area_m2: area,
+          region: sg ? (s.region ? regionLabel(s.region) : null) : cu ? null : RK_REGION_NAME[rkRegionOf(s)], quadrat_shape: isCircle(s) ? "circle" : hasSize(s) ? "square" : null, quadrat_side_cm: s.quadratSideCm || null, quadrat_diameter_cm: s.quadratDiameterCm || null, quadrat_area_m2: area,
           sampling_design: designLabel(s), survey_area_m2: s.plan ? s.plan.areaM2 : null, quadrat: q.quadrat, transect: q.transect, distance_from_start_m: q.distance, plot_id: q.plot,
           point_id: q.point != null ? fixedLabel(s, q.point) : null, planned_latitude: q.plannedLat ?? null, planned_longitude: q.plannedLon ?? null, distance_from_point_m: q.pointOffset ?? null, recorded_at: q.recordedAt,
           latitude: q.lat, longitude: q.lon, gps_accuracy_m: q.acc, gps_altitude_m: q.alt ?? null, gps_altitude_accuracy_m: q.altAcc ?? null, seagrass_cover_pct: sg ? q.cover : null, n_species: sg ? tx.length : tx.filter(isPresent).length,
@@ -3590,7 +3671,7 @@ const APP_CONFIG = {
         const spSummary = tx.filter(t => sg || isPresent(t)).map(t => {
           if (t.kind === "presence") return t.name;
           if (t.kind === "scale") return t.name + " " + (t.scale === "bb" ? "BB " : "Domin ") + t.cls;
-          if (t.kind === "count") return t.name + " " + (t.count ?? 0) + (t.evidence ? " " + t.evidence : "");
+          if (t.kind === "count") return t.name + " " + (t.count ?? 0) + (t.evidence ? " " + t.evidence : "") + (fracOk(t.subFrac) ? " in " + fracWord(t.subFrac) + " quadrat" : "");
           const c = t.cover ?? (sg && tx.length === 1 ? q.cover : null);
           return t.name + (c != null ? " " + c + "%" : "") + (rk && t.kind === "cover" ? " (" + (t.layer === "canopy" ? "canopy" : "understorey") + ")" : "");
         }).join("; ") || (sg ? "No seagrass" : "None recorded");
@@ -3598,29 +3679,36 @@ const APP_CONFIG = {
         const baseRow = { survey_id: code, quadrat_id: qid, site: s.site, survey_date: s.date, habitat: HABITAT_NAME[hab], quadrat: q.quadrat };
         const spush = o => { const r = Object.assign({}, baseRow, o); spRows.push(SP_COLS.map(c => r[c] ?? null)); };
         const gridOf = t => Array.isArray(t.cells) ? { grid_squares: sqText(t.cells), grid_squares_n: t.cells.length } : {};
+        // A count, with sub-sample columns when only part of the quadrat was counted.
+        const countCols = t => { const f = fracOk(t.subFrac) ? t.subFrac : null, c = t.count;
+          return { count: c, subsample_fraction: f, subsample_area_m2: f && area ? Number((area * f).toFixed(4)) : null,
+            count_per_quadrat: c == null ? null : f ? r1(c / f) : c, count_density_m2: (area && c != null) ? r1(c / (area * (f || 1))) : null }; };
         if (!tx.length) spush(cu ? { species: "None" } : { species: "None", species_cover_pct: 0 });
         tx.forEach(t => {
           if (cu) {
             if (t.kind === "presence") return spush({ species: t.name, presence: t.present ? 1 : 0 });
             if (t.kind === "scale") return spush(t.scale === "bb" ? { species: t.name, braun_blanquet: t.cls } : { species: t.name, domin: t.cls });
-            if (t.kind === "count") return spush({ species: t.name, count: t.count, count_density_m2: (area && t.count != null) ? r1(t.count / area) : null });
+            if (t.kind === "count") return spush({ species: t.name, ...countCols(t) });
             return spush({ ...gridOf(t), species: t.name, species_cover_pct: t.cover });
           }
           if (sm) return spush({ ...gridOf(t), species: t.name, species_cover_pct: t.cover, domin: t.domin ?? (t.cover > 0 && t.cover < 4 ? "1-3" : null) });
           if (rk) return spush({ ...gridOf(t), species: t.name, layer: t.kind === "cover" ? (t.layer === "canopy" ? "canopy" : "understorey") : null,
-            species_cover_pct: t.kind === "cover" ? t.cover : null, count: t.kind === "count" ? t.count : null,
-            count_density_m2: (t.kind === "count" && area && t.count != null) ? r1(t.count / area) : null });
+            species_cover_pct: t.kind === "cover" ? t.cover : null, ...(t.kind === "count" ? countCols(t) : {}) });
           if (mf) {
             if (t.kind === "cover") return spush({ species: t.name, species_cover_pct: t.cover });
             const sa = t.subArea || area;
             return spush({ species: t.name, evidence: t.evidence || null, count: t.count, subsample_area_m2: t.subArea || null,
+              subsample_fraction: (t.subArea && area) ? Number((t.subArea / area).toFixed(4)) : null,
               count_per_quadrat: (sa && area && t.count != null) ? r1(t.count * area / sa) : null,
               count_density_m2: (sa && t.count != null) ? r1(t.count / sa) : null });
           }
           const th = t.heights || [];
           const sgGrid = (tx.length === 1 && Array.isArray(q.coverCells)) ? { grid_squares: sqText(q.coverCells), grid_squares_n: q.coverCells.length } : gridOf(t);
+          const sf = (t.shoots != null && fracOk(t.subFrac)) ? t.subFrac : null;
           spush({ ...sgGrid, species: t.name, species_cover_pct: t.cover ?? null, shoot_count: t.shoots ?? null,
-            shoot_density_m2: (area && t.shoots != null) ? r1(t.shoots / area) : null,
+            subsample_fraction: sf, subsample_area_m2: sf && area ? Number((area * sf).toFixed(4)) : null,
+            shoot_count_per_quadrat: t.shoots == null ? null : sf ? r1(t.shoots / sf) : t.shoots,
+            shoot_density_m2: (area && t.shoots != null) ? r1(t.shoots / (area * (sf || 1))) : null,
             canopy_height_mean_cm: th.length ? r1(th.reduce((x, y) => x + y, 0) / th.length) : null, canopy_height_n: th.length || null, canopy_heights_cm: th.join(";") });
         });
       }
@@ -3737,7 +3825,7 @@ const APP_CONFIG = {
       const isR = habitatOf(s) === "rocky", isS = habitatOf(s) === "saltmarsh", isM = habitatOf(s) === "mudflat", isC = habitatOf(s) === "custom", multi = isR || isS || isM || isC;
       const tpl = isC ? (tplOf(s) || { name: "Custom survey", measure: "cover", fields: [] }) : null;
       const habName = isC ? tpl.name : isR ? "Rocky shore" : isS ? "Saltmarsh" : isM ? "Intertidal mudflat" : "Seagrass meadow";
-      const protocol = (isC ? "Quadrat survey using the \"" + tpl.name + "\" template, species scored as " + cuMeasureText(tpl) : HABITAT_NAME[habitatOf(s)] + " quadrat survey") + (side ? " using a " + side + " x " + side + " cm quadrat" : "") + (s.design ? ", " + designSentence(s) : "") + ", recorded with the QuadratNotes app";
+      const protocol = (isC ? "Quadrat survey using the \"" + tpl.name + "\" template, species scored as " + cuMeasureText(tpl) : HABITAT_NAME[habitatOf(s)] + " quadrat survey") + (isCircle(s) ? " using a circular quadrat " + s.quadratDiameterCm + " cm in diameter" : side ? " using a " + side + " x " + side + " cm quadrat" : "") + (s.design ? ", " + designSentence(s) : "") + ", recorded with the QuadratNotes app";
       const fp = s.plan && s.plan.corners && s.plan.corners.length >= 3 && prec === "exact"
         ? "POLYGON ((" + ring(s.plan.corners).map(c => c[0] + " " + c[1]).join(", ") + "))" : "";
       events.push({ eventID: code, eventDate: s.date, samplingProtocol: protocol, habitat: habName, locality: s.site,
@@ -3820,12 +3908,18 @@ const APP_CONFIG = {
             occurrenceStatus: pres ? "present" : "absent", recordedBy: withNames ? (s.surveyor || "") : "",
             occurrenceRemarks: (isM && t.evidence) ? "Recorded from surface " + t.evidence + ", not individuals" : "" });
           const om = (type, value, unit, remark) => { if (value !== null && value !== undefined && value !== "") mof.push({ eventID: qid, occurrenceID: oid, measurementType: type, measurementValue: value, measurementUnit: unit || "", measurementRemarks: remark || "" }); };
+          // Counts: the raw figure and the area it covers, then whole-quadrat and per m² figures.
+          const omCount = x => { const f = fracOk(x.subFrac) ? x.subFrac : null;
+            if (!f) { om("abundance", x.count, "individuals per quadrat"); if (area) om("density", r1(x.count / area), "individuals per square metre", "Calculated from count and quadrat area"); return; }
+            const part = fracWord(f) + " of the quadrat";
+            om("abundance", x.count, "individuals per " + (area ? Number((area * f).toFixed(4)) + " square metre sub-sample" : "sub-sample"), "Counted in " + part);
+            om("abundance", r1(x.count / f), "individuals per quadrat", "Scaled from a count in " + part);
+            if (area) om("density", r1(x.count / (area * f)), "individuals per square metre", "Scaled from a count in " + part); };
           if (isC) {
             if (!pres) return;
             if (t.kind === "cover") om("percent cover", t.cover, "%");
             else if (t.kind === "count") {
-              om("abundance", t.count, "individuals per quadrat");
-              if (area) om("density", r1(t.count / area), "individuals per square metre", "Calculated from count and quadrat area");
+              omCount(t);
             } else if (t.kind === "scale") om(CU_SCALES[t.scale || "domin"].term, t.cls, "");
             return;
           }
@@ -3849,14 +3943,21 @@ const APP_CONFIG = {
             if (!pres) return;
             if (t.kind === "cover") om("percent cover", t.cover, "%", t.layer === "canopy" ? "Canopy layer" : "Understorey layer");
             else {
-              om("abundance", t.count, "individuals per quadrat");
-              if (area) om("density", Number((t.count / area).toFixed(1)), "individuals per square metre", "Calculated from count and quadrat area");
+              omCount(t);
             }
             return;
           }
           om("percent cover", t.cover ?? (tx.length === 1 ? q.cover : null), "%");
-          om("shoot count", t.shoots, "shoots per quadrat");
-          if (area && t.shoots != null) om("shoot density", Number((t.shoots / area).toFixed(1)), "shoots per square metre", "Calculated from shoot count and quadrat area");
+          const sf = (t.shoots != null && fracOk(t.subFrac)) ? t.subFrac : null;
+          if (!sf) {
+            om("shoot count", t.shoots, "shoots per quadrat");
+            if (area && t.shoots != null) om("shoot density", Number((t.shoots / area).toFixed(1)), "shoots per square metre", "Calculated from shoot count and quadrat area");
+          } else {
+            const part = fracWord(sf) + " of the quadrat";
+            om("shoot count", t.shoots, "shoots per " + (area ? Number((area * sf).toFixed(4)) + " square metre sub-sample" : "sub-sample"), "Counted in " + part);
+            om("shoot count", r1(t.shoots / sf), "shoots per quadrat", "Scaled from a count in " + part);
+            if (area) om("shoot density", r1(t.shoots / (area * sf)), "shoots per square metre", "Scaled from a count in " + part);
+          }
           (t.heights || []).forEach((h, i, arr) => om("canopy height", h, "cm", "Measurement " + (i + 1) + " of " + arr.length));
         });
         present.forEach(name => {
@@ -3981,10 +4082,12 @@ const APP_CONFIG = {
     $("#s-site").value = s0.site || ""; $("#s-date").value = s0.date || today(); $("#s-surveyor").value = s0.surveyor || ""; $("#s-notes").value = s0.notes || "";
     if (habitatOf(s0) === "seagrass" && s0.region) { $("#s-region").value = s0.region; showRegionPlaces(); }
     if (s0.rkRegion) setSeg("rkregion", s0.rkRegion);
-    const std = { 25: "0.0625", 50: "0.25", 100: "1" }[s0.quadratSideCm];
-    setSeg("qsize", std || "custom");
-    $("#qsize-custom").classList.toggle("hidden", !!std);
-    $("#s-side").value = std ? "" : (s0.quadratSideCm || "");
+    const std = isCircle(s0) ? null : { 25: "0.0625", 50: "0.25", 100: "1" }[s0.quadratSideCm];
+    setSeg("qsize", isCircle(s0) ? "circle" : std || "custom");
+    $("#qsize-custom").classList.toggle("hidden", !!std || isCircle(s0));
+    $("#qsize-circle").classList.toggle("hidden", !isCircle(s0));
+    $("#s-side").value = std || isCircle(s0) ? "" : (s0.quadratSideCm || "");
+    $("#s-diam").value = isCircle(s0) ? s0.quadratDiameterCm : "";
     setSeg("design", s0.design || null);
     $("#s-design-other").value = s0.designOther || "";
     $("#design-other-wrap").classList.toggle("hidden", s0.design !== "other");
@@ -4342,7 +4445,7 @@ const APP_CONFIG = {
   });
 
   /* ---------- About and support ---------- */
-  // Appearance: Automatic (follow the phone), Light, Dark or Bright sun. Saved on this device only.
+  // Appearance: Auto (follow the phone), Light, Dark or Bright (high contrast). Saved on this device only.
   function applyTheme(t) {
     const keep = t === "light" || t === "dark" || t === "sun";
     if (keep) document.documentElement.dataset.theme = t;
@@ -5509,7 +5612,7 @@ const APP_CONFIG = {
     const span = document.createElement("span");
     if (d && d.label) span.textContent = d.label;
     else if (d && d.group === "custom") span.textContent = name;
-    else { const em = document.createElement("em"); em.textContent = shortName(name); span.append(em); span.setAttribute("aria-label", name); }
+    else { const em = document.createElement("em"); em.textContent = shortName(name); span.append(em); span.setAttribute("aria-label", displayName(name)); }
     return span;
   }
   function renderRockyPicker() {
@@ -5576,11 +5679,13 @@ const APP_CONFIG = {
         inp.inputMode = "numeric"; inp.step = "1";
         const minus = document.createElement("button"); minus.type = "button"; minus.className = "step"; minus.textContent = "−"; minus.setAttribute("aria-label", "One fewer " + name);
         const plus = document.createElement("button"); plus.type = "button"; plus.className = "step"; plus.textContent = "+"; plus.setAttribute("aria-label", "One more " + name);
-        const set = v => { t.value = Math.max(0, v); inp.value = t.value; };
+        const d1 = rkDef(name), sub = subLine(t, name, (d1 && d1.label) || name, () => t.value, { perM2: true });
+        const set = v => { t.value = Math.max(0, v); inp.value = t.value; sub.refresh(); };
         minus.addEventListener("click", () => set((t.value || 0) - 1));
         plus.addEventListener("click", () => set((t.value || 0) + 1));
-        inp.addEventListener("input", () => { const v = num(inp.value); t.value = v === null ? null : Math.max(0, Math.round(v)); });
+        inp.addEventListener("input", () => { const v = num(inp.value); t.value = v === null ? null : Math.max(0, Math.round(v)); sub.refresh(); });
         ctrl.append(minus, inp, plus);
+        row.append(nm, ctrl, sub.el); wrap.append(row); return;
       }
       row.append(nm, ctrl);
       wrap.append(row);
@@ -5638,7 +5743,7 @@ const APP_CONFIG = {
     state.rk.sel = new Map();
     (q.taxa || []).forEach(t => {
       if (!rkDef(t.name)) state.rk.custom.push({ name: t.name, kind: t.kind || "cover" });
-      state.rk.sel.set(t.name, { kind: t.kind || "cover", layer: t.layer || (t.kind === "cover" ? "under" : null), value: t.kind === "count" ? (t.count ?? null) : (t.cover ?? null), cells: t.cells || null });
+      state.rk.sel.set(t.name, { kind: t.kind || "cover", layer: t.layer || (t.kind === "cover" ? "under" : null), value: t.kind === "count" ? (t.count ?? null) : (t.cover ?? null), cells: t.cells || null, frac: fracOk(t.subFrac) ? t.subFrac : null });
     });
     setSeg("zone", q.zone || null); setSeg("substrate", q.substrate || null);
     state.rk.bareCells = q.bareCells || null;
@@ -5651,7 +5756,8 @@ const APP_CONFIG = {
       cells: t.kind === "cover" && t.cells ? t.cells.slice().sort((a, b) => a - b) : null,
       layer: t.kind === "cover" ? (t.layer || "under") : null,
       cover: t.kind === "cover" ? (t.value ?? 0) : null,
-      count: t.kind === "count" ? (t.value ?? 0) : null }));
+      count: t.kind === "count" ? (t.value ?? 0) : null,
+      ...(t.kind === "count" && t.value ? subFields(t.frac, state.session.quadratAreaM2) : {}) }));
     const sums = rockySums();
     return { habitat: "rocky", taxa, species: taxa.filter(isPresent).map(t => t.name), cover: null,
       zone: getSeg("zone"), heightCD: num($("#f-hcd").value), substrate: getSeg("substrate"), rockPool: $("#f-pool").checked,
@@ -5761,7 +5867,7 @@ const APP_CONFIG = {
     else if (!d) span.textContent = name;
     else {
       const clash = SALT.concat(SALT_GLOBAL).some(r => r[0] !== name && !r[1] && shortName(r[0]) === shortName(name));
-      const em = document.createElement("em"); em.textContent = clash ? name : shortName(name); span.append(em); span.setAttribute("aria-label", name);
+      const em = document.createElement("em"); em.textContent = clash ? displayName(name) : shortName(name); span.append(em); span.setAttribute("aria-label", displayName(name));
     }
     return span;
   }
@@ -5906,7 +6012,7 @@ const APP_CONFIG = {
     ["Vaucheria", "Vaucheria mats", "cover", null, "Chromista", 1, 0],
     ["Bacillariophyceae", "Diatom film", "cover", null, "Chromista", 1, 0],
     ["Mytilus edulis", "Mussel patches", "cover", null, "Animalia", 0, 0],
-    ["Zostera noltei", "Seagrass (Z. noltei)", "cover", null, "Plantae", 0, 0],
+    ["Zostera noltei", "Seagrass (Z. noltii)", "cover", null, "Plantae", 0, 0],
     ["Spartina anglica", "Cordgrass (Spartina)", "cover", null, "Plantae", 0, 0]
   ];
   const MUD_GLOBAL = [
@@ -5929,7 +6035,7 @@ const APP_CONFIG = {
     const c = state.mf.custom.find(x => x.name === name);
     return c ? { name, label: name, kind: c.kind, group: "custom", evidence: null, kingdom: "", core: true, sub: c.kind === "count" ? "offer" : 0 } : null;
   }
-  const subOptions = () => [5, 10, 25, 50].filter(c => !state.session || !state.session.quadratSideCm || c < state.session.quadratSideCm);
+  const subOptions = () => [5, 10, 25, 50].filter(c => { const s = state.session, big = s && (s.quadratSideCm || s.quadratDiameterCm); return !big || c < big; });
   function renderMudPicker() {
     const wrap = $("#mf-picker"); wrap.innerHTML = "";
     let hidden = 0;
@@ -6376,7 +6482,9 @@ const APP_CONFIG = {
         if (!cnt) inp.max = "100";
         inp.value = x.value ?? "";
         inp.setAttribute("aria-label", (cnt ? "Count of " : "Percent cover of ") + name);
-        inp.addEventListener("input", () => { const v = num(inp.value); x.value = v === null ? null : cnt ? Math.max(0, Math.round(v)) : Math.max(0, Math.min(100, v)); x.cells = null; });
+        const sub = cnt ? subLine(x, name, name, () => x.value, { perM2: true }) : null;
+        inp.addEventListener("input", () => { const v = num(inp.value); x.value = v === null ? null : cnt ? Math.max(0, Math.round(v)) : Math.max(0, Math.min(100, v)); x.cells = null; if (sub) sub.refresh(); });
+        if (sub) row._sub = sub.el;
         if (!cnt) ctrl.append(gridButton(name, () => openGrid({ title: name, value: x.value, cells: x.cells, othersNote: "Shaded squares are used by other species. Plants can overlap, so you can tap those too.",
           others: cellsOf(Array.from(state.cu.sel.entries()).filter(([n]) => n !== name).map(([, o]) => o.cells)),
           onDone: (v, cells) => { x.value = v; x.cells = cells; renderCuRows(); } })));
@@ -6384,6 +6492,7 @@ const APP_CONFIG = {
         if (!cnt) { const u = document.createElement("span"); u.className = "unit"; u.textContent = "%"; ctrl.append(u); }
       }
       row.append(nm, ctrl);
+      if (row._sub) row.append(row._sub);
       wrap.append(row);
     });
   }
@@ -6410,8 +6519,9 @@ const APP_CONFIG = {
       const inp = document.createElement("input");
       Object.assign(inp, { type: "number", min: "0", step: "1", placeholder: "0", inputMode: "numeric" });
       inp.value = x.value ?? ""; inp.setAttribute("aria-label", "Count of " + name);
-      inp.addEventListener("input", () => { const v = num(inp.value); x.value = v === null ? null : Math.max(0, Math.round(v)); });
-      ctrl.append(inp); row.append(nm, ctrl); rows.append(row);
+      const sub = subLine(x, name, name, () => x.value, { perM2: true });
+      inp.addEventListener("input", () => { const v = num(inp.value); x.value = v === null ? null : Math.max(0, Math.round(v)); sub.refresh(); });
+      ctrl.append(inp); row.append(nm, ctrl, sub.el); rows.append(row);
     });
   }
   $("#btn-cu-cother").addEventListener("click", () => { $("#cu-cother-wrap").classList.remove("hidden"); $("#cu-cother-name").focus(); });
@@ -6492,11 +6602,11 @@ const APP_CONFIG = {
     (q.taxa || []).forEach(x => {
       if (x.kind === "count" && t && t.measure !== "count") {
         if (!(t.counts || []).includes(x.name) && !state.cu.ccustom.includes(x.name)) state.cu.ccustom.push(x.name);
-        state.cu.csel.set(x.name, { value: x.count ?? null }); return;
+        state.cu.csel.set(x.name, { value: x.count ?? null, frac: fracOk(x.subFrac) ? x.subFrac : null }); return;
       }
       if (!(t && t.species.includes(x.name)) && !state.cu.custom.includes(x.name)) state.cu.custom.push(x.name);
       if (x.kind === "presence") { if (x.present) state.cu.sel.set(x.name, { value: null, cells: null }); return; }
-      state.cu.sel.set(x.name, { value: x.kind === "scale" ? x.cls : x.kind === "count" ? x.count ?? null : x.cover ?? null, cells: x.cells || null });
+      state.cu.sel.set(x.name, { value: x.kind === "scale" ? x.cls : x.kind === "count" ? x.count ?? null : x.cover ?? null, cells: x.cells || null, ...(x.kind === "count" ? { frac: fracOk(x.subFrac) ? x.subFrac : null } : {}) });
     });
     renderCuPicker(); renderCuRows(); renderCuCounts(); renderCuFields(q.fields || {});
   }
@@ -6506,9 +6616,9 @@ const APP_CONFIG = {
       ? cuList().map(name => ({ name, kind: "presence", present: state.cu.sel.has(name) }))
       : Array.from(state.cu.sel.entries()).map(([name, x]) =>
         t.measure === "scale" ? { name, kind: "scale", scale: t.scale || "domin", cls: x.value || null }
-        : t.measure === "count" ? { name, kind: "count", count: x.value ?? 0 }
+        : t.measure === "count" ? { name, kind: "count", count: x.value ?? 0, ...(x.value ? subFields(x.frac, state.session.quadratAreaM2) : {}) }
         : { name, kind: "cover", cover: x.value ?? 0, cells: x.cells ? x.cells.slice().sort((a, b) => a - b) : null });
-    if (t.measure !== "count") state.cu.csel.forEach((x, name) => taxa.push({ name, kind: "count", count: x.value ?? 0 }));
+    if (t.measure !== "count") state.cu.csel.forEach((x, name) => taxa.push({ name, kind: "count", count: x.value ?? 0, ...(x.value ? subFields(x.frac, state.session.quadratAreaM2) : {}) }));
     return { habitat: "custom", taxa, species: taxa.filter(isPresent).map(x => x.name), cover: null, fields: cuFieldValues() };
   }
   $("#btn-cu-other").addEventListener("click", () => { $("#cu-other-wrap").classList.remove("hidden"); $("#cu-other-name").focus(); });
@@ -6578,7 +6688,7 @@ const APP_CONFIG = {
   const EXAMPLES = {
     seagrass: {
       site: "Example seagrass survey (made-up data)", lat: 50.0400, lon: -5.0800, step: 5,
-      notes: "Made-up data to show how QuadratNotes works: 12 quadrats along a transect from Z. noltei on the upper shore to Z. marina lower down.",
+      notes: "Made-up data to show how QuadratNotes works: 12 quadrats along a transect from Z. noltii on the upper shore to Z. marina lower down.",
       session: { region: "tna", design: "transect", quadratSideCm: 50 },
       // [cover, species or [[name, cover, shoots, heights]], shoots, heights (cm), epiphytes, algae %, sediment]
       rows: [
@@ -6708,7 +6818,7 @@ const APP_CONFIG = {
       list: [
         ["Q1 to Q12", "The quadrat number, in the order recorded, from the top of the shore down."],
         ["T1 at 0 m … T1 at 55 m", "Transect T1, and how far along it the quadrat was."],
-        ["Z. noltei, Z. marina", "Dwarf eelgrass grows higher up (Q2 to Q4, on muddy sand); common eelgrass takes over lower down (from Q6, on sand). Q5 has both. \"None\" means no seagrass."],
+        ["Z. noltii, Z. marina", "Dwarf eelgrass grows higher up (Q2 to Q4, on muddy sand); common eelgrass takes over lower down (from Q6, on sand). Q5 has both. \"None\" means no seagrass."],
         ["The bar and %", "Seagrass cover in that quadrat."],
         ["Tap a row", "To see everything recorded. Q9, for example, has 57 shoots and canopy heights of 49 to 58 cm."]
       ]

@@ -1,6 +1,6 @@
 # QuadratNotes export guide
 
-Version 0.19.0. Every export uses the same columns whatever the habitat; columns that don't apply are left blank.
+Version 0.24.0. Every export uses the same columns whatever the habitat; columns that don't apply are left blank.
 Custom surveys add one column per quadrat detail at the end of the quadrats table (see below).
 Changes to export columns and files are listed in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -9,7 +9,7 @@ General conventions:
 - Lists within a cell are separated by semicolons, e.g. `23;16;12`.
 - Coordinates are WGS84 decimal degrees.
 - **Grid squares** are numbered 1–25, row by row from the top-left of the on-screen grid (1–5 is the top row).
-  Positions only mean something if the quadrat is always held the same way round.
+  Positions only mean something if the quadrat is always held the same way round. Circular quadrats have no grid, so grid columns stay blank.
 - In rocky shore, saltmarsh and custom surveys, species stay listed from quadrat to quadrat. A species listed but left
   at 0 is a **recorded absence**, so zeros are real data. In present/absent custom surveys every species on the
   template is recorded in every quadrat, as `presence` 1 or 0.
@@ -24,7 +24,10 @@ General conventions:
 | habitat | all | Seagrass, Rocky shore, Saltmarsh or Custom survey |
 | survey_template | custom | Name of the template the survey used, e.g. `Chalk grassland` |
 | region | seagrass, rocky, saltmarsh | Seagrass: bioregion (Short et al. 2007). Rocky shore and saltmarsh: `NE Atlantic` or `Elsewhere (broad groups)`. Blank for custom surveys |
-| quadrat_side_cm, quadrat_area_m2 | all | Quadrat size |
+| quadrat_shape | all | `square` or `circle` |
+| quadrat_side_cm | all | Side of a square quadrat, cm (blank for circles) |
+| quadrat_diameter_cm | all | Inside diameter of a circular quadrat (hoop), cm (blank for squares) |
+| quadrat_area_m2 | all | Quadrat area in m²; for circles worked out from the diameter. Use this for densities |
 | sampling_design | all | random, haphazard, nonrandom, transect, fixed, or `other: <description>` |
 | survey_area_m2 | all | Area of the survey outline, if random points were placed in a drawn or walked area |
 | conditions_time | all | When conditions were looked up (blank if not used) |
@@ -76,9 +79,11 @@ General conventions:
 | braun_blanquet | custom | Braun-Blanquet class picked: `r`, `+`, `1`–`5` |
 | presence | custom | Present/absent surveys: 1 present, 0 absent |
 | count | rocky, mudflat, custom | Number of individuals counted (in the sub-sample, if one was used). Custom: count surveys, and anything on a template's "Also count" list or added to count in the field |
-| subsample_area_m2, count_per_quadrat | mudflat | Sub-sample size and the count scaled to the whole quadrat |
-| count_density_m2 | rocky, mudflat, custom | Count per square metre |
-| shoot_count, shoot_density_m2 | seagrass | Shoots in the quadrat and per square metre |
+| subsample_fraction | seagrass, rocky, mudflat, custom | Share of the quadrat counted when only part was counted: `0.5`, `0.25` or `0.04` (one of the 25 grid squares). Mudflat: sub-sample area ÷ quadrat area. Blank = whole quadrat |
+| subsample_area_m2 | seagrass, rocky, mudflat, custom | Area actually counted, in m² (blank = whole quadrat, or no quadrat size set) |
+| count_per_quadrat | rocky, mudflat, custom | Count scaled to the whole quadrat (count ÷ subsample_fraction); the count itself when the whole quadrat was counted |
+| count_density_m2 | rocky, mudflat, custom | Count per square metre (scaled from the sub-sample if one was used) |
+| shoot_count, shoot_count_per_quadrat, shoot_density_m2 | seagrass | Shoots counted (in the sub-sample, if one was used), scaled to the whole quadrat, and per square metre |
 | canopy_height_mean_cm, canopy_height_n, canopy_heights_cm | seagrass | Canopy height: mean, number of measurements, all values |
 | grid_squares, grid_squares_n | all | Grid squares tapped for that species, and how many (sub-quadrat frequency out of 25) |
 

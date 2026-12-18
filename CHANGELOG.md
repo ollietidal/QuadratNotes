@@ -5,6 +5,25 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.24.0 (17 December 2026)
+
+- **Circular quadrats (hoops):** choose Circle under Quadrat size and enter the inside diameter; the app works out
+  the area (56.4 cm ≈ 0.25 m²), used for densities. Circles have no tap-the-squares grid, so cover is entered as
+  a %. **Export change:** the quadrats table gains `quadrat_shape` (square or circle) and `quadrat_diameter_cm`
+  either side of `quadrat_side_cm`; Darwin Core `samplingProtocol` names a circular quadrat and its diameter.
+  "Other" under Quadrat size is now "Other square".
+- Appearance buttons renamed: Automatic → **Auto**, Bright sun → **Bright**.
+- **Counting part of a quadrat (sub-sampling):** under seagrass shoot counts, rocky shore counts and custom-survey
+  counts, a **Counted** box offers Whole quadrat · Half · A quarter · 1 small square (1/25); circles offer half and a
+  quarter. The app shows the whole-quadrat estimate and per m², and remembers the choice per species for the survey.
+  **Export change:** the species table gains `subsample_fraction` and `shoot_count_per_quadrat`; `subsample_area_m2`,
+  `count_per_quadrat` and densities now also cover seagrass, rocky and custom counts (raw count always kept).
+  Darwin Core gives the raw count per sub-sample area plus scaled per-quadrat and per m² values.
+- Fix: the "Circular quadrat: enter cover below" hint showed on square quadrats too.
+- Dwarf eelgrass is now shown as *Zostera noltii* / *Z. noltii* on screen. Stored names and all exports
+  (CSV, Darwin Core, GeoJSON, KML) still use *Zostera noltei*, the WoRMS spelling, so data stays matched.
+- New browser tests: tests/e2e/circle.e2e.js, tests/e2e/subsample.e2e.js; inat.e2e.js updated for the on-screen name (20 pass).
+
 ## 0.23.0 (16 December 2026)
 
 Small tweaks:
