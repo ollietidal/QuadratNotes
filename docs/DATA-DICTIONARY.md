@@ -1,6 +1,6 @@
 # QuadratNotes export guide
 
-Version 0.24.0. Every export uses the same columns whatever the habitat; columns that don't apply are left blank.
+Version 0.25.0. Every export uses the same columns whatever the habitat; columns that don't apply are left blank.
 Custom surveys add one column per quadrat detail at the end of the quadrats table (see below).
 Changes to export columns and files are listed in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -52,7 +52,7 @@ General conventions:
 | height_above_cd_m | rocky | Height above chart datum, if entered |
 | elevation_m | saltmarsh | Elevation, if entered (datum should be stated in survey notes) |
 | substrate | rocky | Bedrock, Boulders, Cobbles, Pebbles or Mixed |
-| rock_pool | rocky | yes or no |
+| pool | seagrass, rocky, saltmarsh | Pool or standing water in the quadrat: `none`, `part` or `whole` (blank if not recorded). Replaces `rock_pool` (before 0.25.0): old rocky records read `whole` for "in a rock pool" and `none` otherwise |
 | bare_rock_pct | rocky | Bare rock (counts towards the understorey) |
 | canopy_total_pct | rocky | Sum of canopy-layer cover (up to 100) |
 | understorey_total_pct | rocky | Sum of understorey cover plus bare rock (up to 100) |

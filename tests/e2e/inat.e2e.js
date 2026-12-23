@@ -26,7 +26,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.click('.tabs button[data-tab="export"]'); await sleep(300);
   console.log("note shown:", await page.isVisible("#inat-hint"));
   console.log("quadrats:", await page.textContent("#storage-line"));
-  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }).catch(async e => { console.log("toast:", await page.textContent("#toast"), "| errs:", errs); throw e; }), page.click("#btn-zip")]);
+  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }).catch(async e => { console.log("toast:", await page.textContent("#toast"), "| errs:", errs); throw e; }), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats", "species", "photos"]).then(() => page.click("#btn-export"))]);
   await dl.saveAs(OUT + "/export.zip");
   console.log("zip saved; errors:", errs.length ? errs : "none");
   await b.close(); srv.close(); process.exit(0);

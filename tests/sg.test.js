@@ -17,6 +17,6 @@ const type = (el, v) => { el.value = v; el.dispatchEvent(new w.Event("input")); 
   $('[data-tab="data"]').click(); await sleep(300);
   console.log("stats:", $("#st-mean").textContent, $("#st-mean-l").textContent, "| list:", $("#qlist").textContent);
   let txt; w.URL.createObjectURL = b => { const fr = new w.FileReader(); fr.onload = () => txt = fr.result; fr.readAsText(b); return "blob:x"; }; w.URL.revokeObjectURL = () => {};
-  $('[data-tab="export"]').click(); await sleep(200); $("#btn-sp-csv").click(); await sleep(400); console.log(txt);
+  $('[data-tab="export"]').click(); await sleep(200); (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["species"].includes(i.value); }), $("#btn-export").click()); await sleep(400); console.log(txt);
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -79,7 +79,7 @@ const db = (page, store) => page.evaluate(st => new Promise(res => { const r = i
   log("Export on B: survey ids unique");
   await goExport(B);
   await B.click('.seg[data-name="scope"] button[data-value="all"]');
-  const [dl] = await Promise.all([B.waitForEvent("download"), B.click("#btn-csv")]);
+  const [dl] = await Promise.all([B.waitForEvent("download"), B.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats"]).then(() => B.click("#btn-export"))]);
   await dl.saveAs(OUT + "/b.csv");
   const rows = fs.readFileSync(OUT + "/b.csv", "utf8").trim().split(/\r\n/).slice(1).map(l => l.split(",").slice(0, 2).join(" / "));
   log("  " + rows.join("\n  "));
@@ -87,7 +87,7 @@ const db = (page, store) => page.evaluate(st => new Promise(res => { const r = i
   log("Wrong files rejected");
   fs.writeFileSync(OUT + "/not.zip", "hello");
   await B.setInputFiles("#f-restore", OUT + "/not.zip"); await sleep(600); log("  junk:", await toast(B));
-  const [dz] = await Promise.all([B.waitForEvent("download"), B.click("#btn-zip")]); await dz.saveAs(OUT + "/export.zip");
+  const [dz] = await Promise.all([B.waitForEvent("download"), B.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats", "species", "photos"]).then(() => B.click("#btn-export"))]); await dz.saveAs(OUT + "/export.zip");
   await sleep(300);
   await B.setInputFiles("#f-restore", OUT + "/export.zip"); await sleep(800); log("  data export:", await toast(B));
 

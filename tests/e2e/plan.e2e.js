@@ -92,11 +92,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // exports
   await page.click('.tabs button[data-tab="export"]');
   await page.click("details.more-formats summary, #view-export details summary").catch(() => {});
-  for (const id of ["#btn-geojson", "#btn-kml"]) {
-    const [dl] = await Promise.all([page.waitForEvent("download"), page.click(id)]);
+  for (const id of ["geojson", "kml"]) {
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v === i.value; }), id).then(() => page.click("#btn-export"))]);
     const f = OUT + "/" + dl.suggestedFilename(); await dl.saveAs(f); log("saved", f);
   }
-  const [dz] = await Promise.all([page.waitForEvent("download"), page.click("#btn-zip")]);
+  const [dz] = await Promise.all([page.waitForEvent("download"), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats", "species", "photos"]).then(() => page.click("#btn-export"))]);
   await dz.saveAs(OUT + "/" + dz.suggestedFilename()); log("zip", dz.suggestedFilename());
   log("errors:", errs.length ? errs : "none");
   await browser.close(); srv.close();

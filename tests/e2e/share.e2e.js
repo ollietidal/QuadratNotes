@@ -56,17 +56,20 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log((ok ? "  ok 
   await page.click("#btn-start-seagrass"); await page.fill("#s-site", "Secret Bay"); await page.fill("#s-surveyor", "Jo Bloggs").catch(() => {});
   await page.click('#survey-form button[type="submit"]'); await sleep(1500);
   await page.fill("#f-cover", "40"); await page.click("text=Z. marina");
-  await page.setInputFiles("#f-gallery", ROOT + "/docs/social-preview.jpg"); await sleep(800);
+  await page.setInputFiles("#f-camera", ROOT + "/docs/social-preview.jpg"); await sleep(800);
   check("no Share button on an unsaved photo", (await page.$$("#photos .thumb-wrap")).length === 0);
   await page.click("#btn-save"); await sleep(700);
   check("after saving, offered to share the photo", await page.isVisible("#share-nudge"));
   await page.click("#btn-sn-later"); await sleep(200);
   check("Not now hides the offer", !(await page.isVisible("#share-nudge")));
-  await page.fill("#f-cover", "10"); await page.setInputFiles("#f-gallery", ROOT + "/docs/social-preview.jpg"); await sleep(800);
+  await page.fill("#f-cover", "10"); await page.setInputFiles("#f-camera", ROOT + "/docs/social-preview.jpg"); await sleep(800);
   await page.click("#btn-save"); await sleep(700);
   check("only offered once per survey", !(await page.isVisible("#share-nudge")));
+  // A photo picked from the gallery can't be shared (safety), so it isn't counted on the Export tab below.
+  await page.fill("#f-cover", "20"); await page.setInputFiles("#f-gallery", ROOT + "/docs/social-preview.jpg"); await sleep(800);
+  await page.click("#btn-save"); await sleep(700);
   await page.click('.tabs button[data-tab="data"]'); await sleep(400);
-  check("real survey: summary line", /^2 quadrats/.test(await page.textContent("#sv-summary")), await page.textContent("#sv-summary"));
+  check("real survey: summary line", /^3 quadrats/.test(await page.textContent("#sv-summary")), await page.textContent("#sv-summary"));
   check("real survey: what next lists back up, export, share", /Back it up[\s\S]*Get the data out[\s\S]*Share the records/.test(await page.textContent("#what-next")));
   await page.click('#what-next button:has-text("Data sharing options")'); await sleep(500);
   check("what next takes you to Data sharing options", await page.isVisible("#view-export") && await page.isVisible("#h-datashare"),

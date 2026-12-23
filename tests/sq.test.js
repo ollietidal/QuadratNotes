@@ -48,10 +48,10 @@ async function start(card, site) { $('[data-tab="home"]').click(); await sleep(5
   d.querySelector("#sm-rows .gbtn").click(); [5, 10].forEach(i => sq(i).click()); $("#gs-done").click();
   $("#btn-save").click(); await sleep(300);
   $('[data-tab="export"]').click(); await sleep(200); $('.seg[data-name="scope"] button[data-value="all"]').click();
-  $("#btn-csv").click(); await sleep(400); 
+  (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["quadrats"].includes(i.value); }), $("#btn-export").click()); await sleep(400); 
   let L = parseCsv(txt.trim()), H = L[0];
   L.slice(1).forEach(r => { console.log("Q:", r[H.indexOf("habitat")], r[H.indexOf("quadrat")], "cover_sq=" + r[H.indexOf("cover_grid_squares")], "bare_sq=" + r[H.indexOf("bare_grid_squares")]); });
-  $("#btn-sp-csv").click(); await sleep(400);
+  (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["species"].includes(i.value); }), $("#btn-export").click()); await sleep(400);
   L = parseCsv(txt.trim()); H = L[0];
   L.slice(1).forEach(r => { console.log("S:", r[H.indexOf("habitat")], r[H.indexOf("quadrat")], r[H.indexOf("species")], "sq=" + r[H.indexOf("grid_squares")], "n=" + r[H.indexOf("grid_squares_n")]); });
   process.exit(0);

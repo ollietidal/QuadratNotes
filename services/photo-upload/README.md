@@ -37,9 +37,30 @@ Cost: Cloudflare's free tier (Workers 100,000 requests a day; R2 10 GB of storag
 
 (Alternative for later: `npx wrangler deploy` from this folder uses `wrangler.toml`.)
 
+### Safety settings (added in app 0.25.0)
+
+These are in the Worker code; two need switching on in Cloudflare.
+
+1. **Daily cap (on by default).** The Worker accepts up to 100 photos a day (counted in small
+   `counters/` files in the bucket) and turns the rest away politely. To change the number:
+   Worker → Settings → Variables and Secrets → Add → Text, name `DAILY_CAP`, value e.g. `50`.
+2. **Size and type checks (always on).** JPEG only, 1 KB to 2.5 MB, and it must have been
+   re-saved by the app (no hidden photo details).
+3. **Automatic image check (switch on once).** Worker → Settings → Bindings → Add → Workers AI,
+   variable name `AI` → Deploy. The Worker then asks Cloudflare's Llama 3.2 Vision model whether
+   each photo looks like a survey photo of the ground or shore (no people, no screenshots,
+   nothing offensive). The first time, the Worker accepts Meta's licence for the model by itself.
+   Photos it's happy with go to `pending/`, doubtful ones to `quarantine/`, and if the check
+   couldn't run (for example the free daily allowance of 10,000 "neurons" is used up) to
+   `unchecked/`. The app gets the same answer either way. Without the binding, everything goes to
+   `pending/` as before. It's a filter, not a guarantee: you still look at every photo.
+4. **In the app:** only photos taken with the app's camera button, on a saved quadrat with
+   cover or species recorded, can be shared. Photos picked from the phone's gallery can't.
+
 ## Reviewing photos
 
-Cloudflare is just the **inbox**. Each share arrives in `pending/YYYY-MM-DD/` as a pair with the
+Cloudflare is just the **inbox**. Each share arrives in `pending/YYYY-MM-DD/` (or `quarantine/` or
+`unchecked/`, see Safety settings; open those with care) as a pair with the
 same name: `<id>.jpg` (the photo) and `<id>.json` (what the person sent: habitat, species, their
 cover estimate, quadrat size, region, rounded location, month, credit, CC0). Cloudflare lists the
 `.json` as "application".
@@ -95,7 +116,9 @@ different sites, light and phones; when testing, keep whole sites out of the tra
 
 ## If it's misused
 
-The website check stops casual misuse from other sites but not someone determined. If junk
-arrives: in Cloudflare, Security → WAF → Rate limiting rules (one rule is free) and limit
+The website check, daily cap and image check stop casual misuse but not someone determined.
+Nothing is ever published automatically, so junk can only reach your private inbox. If you ever
+find illegal material, don't download or forward it: delete it in Cloudflare and report it
+(in the UK, to the Internet Watch Foundation at report.iwf.org.uk). If junk arrives: in Cloudflare, Security → WAF → Rate limiting rules (one rule is free) and limit
 `/upload` to a few requests a minute per visitor. To pause sharing completely, empty
 `APP_CONFIG.photoShareUrl` in the app, or delete the Worker's route.

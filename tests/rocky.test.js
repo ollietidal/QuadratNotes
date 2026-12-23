@@ -54,10 +54,10 @@ const row = i => d.querySelectorAll("#rk-rows .rrow")[i];
   let blobOut; w.URL.createObjectURL = b => { blobOut = b; return "blob:x"; }; w.URL.revokeObjectURL = () => {};
   const text = () => new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(blobOut); });
   $('[data-tab="export"]').click(); await sleep(200);
-  $("#btn-csv").click(); await sleep(400); console.log("== quadrats\n" + await text());
-  $("#btn-sp-csv").click(); await sleep(400); console.log("== species\n" + await text());
+  (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["quadrats"].includes(i.value); }), $("#btn-export").click()); await sleep(400); console.log("== quadrats\n" + await text());
+  (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["species"].includes(i.value); }), $("#btn-export").click()); await sleep(400); console.log("== species\n" + await text());
   
-  $("#btn-dwc").click(); await sleep(1200);
+  (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["dwc"].includes(i.value); }), $("#btn-export").click()); await sleep(1200);
   const buf = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(Buffer.from(fr.result)); fr.readAsArrayBuffer(blobOut); });
   const z = await JSZipNode.loadAsync(buf);
   for (const f of ["event.txt", "occurrence.txt", "extendedmeasurementorfact.txt"]) console.log("== " + f + "\n" + await z.file(f).async("string"));

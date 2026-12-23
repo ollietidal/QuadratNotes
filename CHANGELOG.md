@@ -5,6 +5,32 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.25.0 (23 December 2026)
+
+Fixes from the first full field test (rocky shore).
+
+- **Maps:** every map now opens on satellite view (Esri World Imagery), which shows the coastline far better,
+  with a **Map / Satellite** switch in the corner (remembered) and a **scale bar** that changes as you zoom.
+  Quadrat dots and survey outlines are drawn to stand out on the imagery. Esri added to the privacy page.
+- **What next?** on the Data tab now opens by itself only the first time you look at a survey, then folds to a
+  one-line heading with Show / Hide.
+- **One download:** the Export tab now has ticks (quadrats table, species table, photos, GeoJSON, KML,
+  OBIS / GBIF archive, backup) and a single **Download** button that puts everything in one .zip; one table or
+  map file on its own downloads as it is. Ticks are remembered. Ticking Photos is the bulk photo export.
+- **Combine surveys:** "What to export" now has **Choose** as well as This survey / All surveys, so several
+  surveys come out together in one set of files (`survey_id` keeps them apart). Surveys stay separate on the phone.
+- **Backup reminder:** a download with Backup ticked counts as a backup and clears the reminder. Restore accepts
+  either a backup file or a download that includes one.
+- **Pools:** "Quadrat is in a rock pool" is replaced by **Pool or standing water: None · Part · Whole quadrat**,
+  on seagrass, rocky shore and saltmarsh quadrats. **Export change:** the quadrats table column `rock_pool`
+  (yes/no) is replaced by `pool` (`none`, `part`, `whole`); older rocky records convert (in a rock pool → whole).
+  Darwin Core gains a "pool or standing water in quadrat" measurement for all three habitats.
+- **Photo sharing safety:** only photos taken with the app's camera button, on a saved quadrat with cover or
+  species recorded, can be shared (not photos picked from the phone's gallery). The photo service now has a daily
+  cap (100 a day by default) and an optional automatic image check (Cloudflare Workers AI) that sends doubtful
+  photos to a quarantine folder for a closer look. Nothing is ever published automatically.
+- About: the name, logo and habitat artwork are now stated as © Oliver R Thomas, all rights reserved.
+
 ## 0.24.0 (17 December 2026)
 
 - **Circular quadrats (hoops):** choose Circle under Quadrat size and enter the inside diameter; the app works out

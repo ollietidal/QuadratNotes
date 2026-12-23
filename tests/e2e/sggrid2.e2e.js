@@ -58,6 +58,6 @@ const log = (...a) => console.log(...a);
   // typing a value clears that species' squares
   await page.fill("#tx0c", "20"); await page.click("#btn-save"); await sleep(500); log("edit save:", await page.textContent("#toast"));
   await page.click('.tabs button[data-tab="export"]');
-  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#btn-sp-csv")]); await dl.saveAs(OUT + "/sp.csv");
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["species"]).then(() => page.click("#btn-export"))]); await dl.saveAs(OUT + "/sp.csv");
   log("errors:", errs.length ? errs : "none"); await b.close(); srv.close();
 })();

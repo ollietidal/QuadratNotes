@@ -24,8 +24,8 @@ async function start(site, region) {
   let txt; w.URL.createObjectURL = b => { const fr = new w.FileReader(); fr.onload = () => txt = fr.result; fr.readAsText(b); return "blob:x"; }; w.URL.revokeObjectURL = () => {};
   $('[data-tab="export"]').click(); await sleep(200);
   $('.seg[data-name="scope"] button[data-value="all"]').click();
-  $("#btn-csv").click(); await sleep(400);
+  (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["quadrats"].includes(i.value); }), $("#btn-export").click()); await sleep(400);
   const L = txt.trim().split("\r\n"); const H = L[0].split(","); console.log("region col:", L.slice(1).map(l => l.split(",")[H.indexOf("region")]).join(" | "));
-  $("#btn-sp-csv").click(); await sleep(400); console.log(txt.trim().split("\r\n")[1]);
+  (d.querySelectorAll("#export-ticks input").forEach(i => { i.checked = ["species"].includes(i.value); }), $("#btn-export").click()); await sleep(400); console.log(txt.trim().split("\r\n")[1]);
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

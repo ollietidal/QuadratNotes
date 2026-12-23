@@ -52,12 +52,11 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log((ok ? "  ok 
   check("one example per habitat", n === 4, n);
   // exports: CSV works, Darwin Core leaves it out
   await page.click('.tabs button[data-tab="export"]'); await sleep(500);
-  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), page.click("#btn-csv")]);
+  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats"]).then(() => page.click("#btn-export"))]);
   let csvRows = 0;
   if (dl) { const p = await dl.path(); csvRows = fs.readFileSync(p, "utf8").trim().split(/\r?\n/).length - 1; }
   check("CSV export has the 10 rocky quadrats", csvRows === 10, csvRows);
-  await page.evaluate(() => { const d = document.querySelector("#btn-dwc").closest("details"); if (d) d.open = true; });
-  await page.click("#btn-dwc"); await sleep(800);
+  await page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["dwc"]).then(() => page.click("#btn-export")); await sleep(800);
   const t = await page.textContent("#toast");
   check("Darwin Core leaves the example out", /made-up data/.test(t), t);
   console.log(fails ? fails + " checks failed" : "ALL PASSED");

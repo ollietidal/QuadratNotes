@@ -77,9 +77,9 @@ Object.entries(files).forEach(([n, c]) => fs.writeFileSync(path.join(OUT, n), c)
   log("7. points file:", fxcsv.length - 1, "points | header:", fxcsv[0]);
   log("   rows:", fxcsv.slice(1, 4).join(" || "));
   await page.click('.tabs button[data-tab="export"]'); await sleep(300);
-  const [d2] = await Promise.all([page.waitForEvent("download"), page.click("#btn-zip")]); await d2.saveAs(OUT + "/export.zip");
+  const [d2] = await Promise.all([page.waitForEvent("download"), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats", "species", "photos"]).then(() => page.click("#btn-export"))]); await d2.saveAs(OUT + "/export.zip");
   await page.click(".more-formats summary");
-  const [d3] = await Promise.all([page.waitForEvent("download"), page.click("#btn-kml")]); await d3.saveAs(OUT + "/map.kml");
+  const [d3] = await Promise.all([page.waitForEvent("download"), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["kml"]).then(() => page.click("#btn-export"))]); await d3.saveAs(OUT + "/map.kml");
   const kml = fs.readFileSync(OUT + "/map.kml", "utf8");
   log("   KML fixed folder:", kml.includes("<name>Fixed points</name>"), "| A1 placemark:", kml.includes("<name>A1</name>"));
   // 8. later survey: copy points

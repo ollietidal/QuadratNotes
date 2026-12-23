@@ -8,8 +8,13 @@ enabled = false
 
 [vars]
 ALLOWED_ORIGINS = "https://quadratnotes.com,https://www.quadratnotes.com"
+DAILY_CAP = "100"     # photos accepted per day (UTC)
 
 [[r2_buckets]]
 binding = "PHOTOS"
 bucket_name = "quadratnotes-photos"
 jurisdiction = "eu"   # photos are stored in the EU; this can't be changed after the bucket is made
+
+# Automatic image check (optional): Cloudflare Workers AI. Without it, photos go straight to pending/.
+[ai]
+binding = "AI"

@@ -36,7 +36,9 @@ fs.writeFileSync(path.join(OUT, "not-a-template.json"), JSON.stringify({ hello: 
     r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(GBIF[name] || { matchType: "NONE" }) }); });
   const page = await ctx.newPage(); const errs = []; page.on("pageerror", e => errs.push(e.message));
   const toast = async () => { await sleep(250); return page.textContent("#toast"); };
-  const dl = async (sel, name) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(sel)]); await d.saveAs(path.join(OUT, name)); return path.join(OUT, name); };
+  const PICK = { "#btn-zip": ["quadrats", "species", "photos"], "#btn-dwc": ["dwc"] };
+  const dl = async (sel, name) => { const go = PICK[sel] ? page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), PICK[sel]).then(() => page.click("#btn-export")) : page.click(sel);
+    const [d] = await Promise.all([page.waitForEvent("download"), go]); await d.saveAs(path.join(OUT, name)); return path.join(OUT, name); };
   await page.goto("http://localhost:8791/");
 
   log("1. Setup");
@@ -243,7 +245,6 @@ fs.writeFileSync(path.join(OUT, "not-a-template.json"), JSON.stringify({ hello: 
   check("count rounded, density", orch && orch[S.indexOf("count")] === "8" && orch[S.indexOf("count_density_m2")] === "8", orch && orch.join("|"));
   // Darwin Core
   await page.click(".more-formats summary").catch(() => {});
-  if (!(await page.isVisible("#btn-dwc"))) await page.click("#btn-show-dwc").catch(() => {});
   let dwcOk = true;
   try { unzip(await dl("#btn-dwc", "dwc.zip"), OUT + "/dwc"); } catch (e) { dwcOk = false; log("   dwc download:", e.message); }
   if (dwcOk) {

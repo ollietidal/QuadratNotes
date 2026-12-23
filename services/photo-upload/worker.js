@@ -1,12 +1,62 @@
 // QuadratNotes photo upload service (Cloudflare Worker + private R2 bucket).
-// POST /upload  photo (JPEG) + meta (JSON) from the app -> stored privately under pending/YYYY-MM-DD/<id>.jpg and .json
+// POST /upload  photo (JPEG) + meta (JSON) from the app -> stored privately in the bucket:
+//                 pending/YYYY-MM-DD/<id>.jpg and .json     looks like a survey photo (or no image check set up)
+//                 quarantine/YYYY-MM-DD/<id>.jpg and .json  image check says it doesn't look like one: look before use
+//                 unchecked/YYYY-MM-DD/<id>.jpg and .json   image check couldn't run (e.g. free daily limit used up)
 // GET  /stats   checked photos per habitat, read from counts.json in the bucket, for Cover calibration
+// Safety: size limits, JPEG-only with no hidden photo details, a daily cap on uploads (DAILY_CAP, default 100),
+// and an optional automatic image check (Workers AI binding named AI). Nothing is ever shown publicly:
+// every photo waits privately until Ollie has looked at it.
 // No IP addresses, names or exact locations are stored. Keep Workers logs (observability) switched off.
 
 const HABITATS = ["seagrass", "rocky", "saltmarsh", "mudflat", "custom"];
 const MAX_PHOTO = 2.5 * 1024 * 1024;  // app sends ~1600 px JPEGs, well under this
 const MAX_META = 20 * 1024;
 const NEEDED = 50;                    // photos per habitat before Cover calibration opens it
+const DEFAULT_CAP = 100;              // uploads accepted per day (UTC), unless DAILY_CAP is set
+const VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
+const CHECK_PROMPT = "You check photos sent to a coastal survey app. Answer with exactly one word, yes or no. " +
+  "Answer yes only if this is a photo of the ground or shore for an ecological survey: for example a quadrat frame " +
+  "(square or round) on sand, mud, rock, seaweed, seagrass, saltmarsh plants or shells, or a close view of those. " +
+  "Answer no if a person, a face, a body, text or a screenshot is the main subject, if it is indoors, or if it shows " +
+  "anything sexual, violent or offensive.";
+
+// Daily cap: one small counter object per day. Not exact under heavy simultaneous use, which is fine for a cap.
+async function underDailyCap(env, day) {
+  const cap = Math.max(0, Number(env.DAILY_CAP) || DEFAULT_CAP);
+  const key = "counters/" + day + ".txt";
+  const obj = await env.PHOTOS.get(key);
+  const n = obj ? (parseInt(await obj.text(), 10) || 0) : 0;
+  if (n >= cap) return false;
+  await env.PHOTOS.put(key, String(n + 1), { httpMetadata: { contentType: "text/plain" } });
+  return true;
+}
+
+function toBase64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+// Returns "yes", "no" or "error". Without an AI binding the check is off and returns null.
+async function imageCheck(env, bytes) {
+  if (!env.AI || typeof env.AI.run !== "function") return null;
+  const ask = () => env.AI.run(VISION_MODEL, {
+    messages: [{ role: "user", content: CHECK_PROMPT }],
+    image: "data:image/jpeg;base64," + toBase64(bytes), max_tokens: 3, temperature: 0
+  });
+  try {
+    let out;
+    try { out = await ask(); }
+    catch (e) {
+      // The model needs Meta's licence accepted once per account by sending "agree"; then try again.
+      if (!/agree/i.test(String(e && e.message))) throw e;
+      await env.AI.run(VISION_MODEL, { prompt: "agree" });
+      out = await ask();
+    }
+    const word = String((out && (out.response ?? out.result?.response)) || "").trim().toLowerCase();
+    return word.startsWith("yes") ? "yes" : word.startsWith("no") ? "no" : "error";
+  } catch (e) { return "error"; }
+}
 
 function cors(req, env) {
   const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -74,11 +124,16 @@ async function upload(req, env, c) {
   let meta; try { meta = cleanMeta(JSON.parse(metaText)); } catch (e) { meta = null; }
   if (!meta) return json({ error: "meta" }, 400, c.headers);
   if (!(await isPlainJpeg(photo))) return json({ error: "photo type" }, 400, c.headers);
-  const id = crypto.randomUUID();
   const day = new Date().toISOString().slice(0, 10);
-  const key = `pending/${day}/${id}`;
-  await env.PHOTOS.put(key + ".jpg", photo.stream(), { httpMetadata: { contentType: "image/jpeg" } });
-  await env.PHOTOS.put(key + ".json", JSON.stringify({ id, receivedAt: new Date().toISOString(), ...meta }, null, 1), { httpMetadata: { contentType: "application/json" } });
+  if (!(await underDailyCap(env, day))) return json({ error: "daily limit" }, 429, c.headers);
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  const check = await imageCheck(env, bytes);
+  const folder = check === "no" ? "quarantine" : check === "error" ? "unchecked" : "pending";
+  const id = crypto.randomUUID();
+  const key = `${folder}/${day}/${id}`;
+  await env.PHOTOS.put(key + ".jpg", bytes, { httpMetadata: { contentType: "image/jpeg" } });
+  await env.PHOTOS.put(key + ".json", JSON.stringify({ id, receivedAt: new Date().toISOString(), imageCheck: check === null ? "off" : check, ...meta }, null, 1), { httpMetadata: { contentType: "application/json" } });
+  // Same answer whatever the check said, so the check can't be probed from outside.
   return json({ ok: true, id }, 201, c.headers);
 }
 
@@ -111,4 +166,4 @@ export default {
     return json({ error: "not found" }, 404, c.headers);
   }
 };
-export { cleanMeta, isPlainJpeg };
+export { cleanMeta, isPlainJpeg, imageCheck, underDailyCap };

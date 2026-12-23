@@ -22,7 +22,7 @@ const parse = line => { const out = []; let cur = "", q = false;
   await page.route(/^https?:\/\/(?!localhost)/, r => r.abort());
   const spCsv = async () => {
     await page.click('.tabs button[data-tab="export"]'); await sleep(400);
-    const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), page.click("#btn-sp-csv")]);
+    const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["species"]).then(() => page.click("#btn-export"))]);
     if (!dl) return { head: [], rows: [] };
     const lines = fs.readFileSync(await dl.path(), "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/);
     return { head: parse(lines[0]), rows: lines.slice(1).map(parse) };

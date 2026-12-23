@@ -293,13 +293,23 @@ body.q-circle .sq-only, body.q-circle #grid, body.q-circle .gbtn { display: none
 .sv-summary { margin: 0 0 2px; font-size: 1rem; }
 .sv-copy { font-size: .9rem; padding: 0; }
 .what-next { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-l); padding: 12px 14px; margin: 18px 0; }
-.what-next h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.what-next h2 { margin: 0; font-size: 1.1rem; display: inline; }
+.what-next summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 8px; list-style: none; }
+.what-next summary::-webkit-details-marker { display: none; }
+.what-next summary::after { content: "Show"; margin-left: auto; font-size: .9rem; color: var(--muted); text-decoration: underline; }
+.what-next[open] summary::after { content: "Hide"; }
+.what-next[open] summary { margin-bottom: 8px; }
 .what-next ol { margin: 0; padding-left: 1.3em; }
 .what-next li { margin: 0 0 10px; }
 .what-next li:last-child { margin-bottom: 0; }
 .what-next li b { display: block; }
 .what-next .linkish { padding: 0; }
-.plan-map, .sv-map { isolation: isolate; } /* keep the map's layers under the sticky header and tabs */
+.plan-map, .sv-map { isolation: isolate; }
+.basemap-switch a { width: auto !important; min-width: 44px; height: 32px !important; line-height: 32px !important; padding: 0 10px; font: 600 .85rem/32px system-ui, sans-serif; color: #1a1a1a; background: #fff; text-decoration: none; }
+.map-sat .area-line { stroke: #FFFFFF; stroke-width: 2; }
+.map-sat .plan-line { stroke: #FFE14D; }
+.plan-map .leaflet-control-attribution, .sv-map .leaflet-control-attribution, #fx-map .leaflet-control-attribution { max-width: 58%; font-size: 10px; line-height: 1.3; text-align: right; }
+.leaflet-control-scale-line { background: rgba(255,255,255,.85); color: #1a1a1a; border-color: #1a1a1a; font-size: .75rem; } /* keep the map's layers under the sticky header and tabs */
 .sv-map { height: 260px; border: 2px solid var(--ink); border-radius: var(--radius-l); overflow: hidden; background: var(--surface); }
 .sv-map.nomap { display: grid; place-items: center; padding: 20px; text-align: center; color: var(--muted); height: auto; }
 .sv-legend { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
@@ -431,6 +441,15 @@ details.about-box[open] > summary::after { content: "−"; }
 details.about-box .about { padding-bottom: 8px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 14px; }
 .check input { width: 22px; height: 22px; accent-color: var(--green); }
+.export-ticks { border: 0; padding: 0; margin: 18px 0 8px; min-width: 0; }
+.export-ticks legend { padding: 0; margin-bottom: 6px; }
+.export-ticks .check { display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; align-items: start; margin: 0 0 8px; min-height: 44px; padding-top: 6px; }
+.export-ticks .check input { margin: 1px 0 0; }
+.export-ticks .tick-hint { grid-column: 2; display: block; font-size: .85rem; }
+.scope-list { margin: 10px 0 0; padding: 4px 12px; border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--surface); max-height: 260px; overflow-y: auto; }
+.scope-list .check { margin: 0; align-items: flex-start; padding: 8px 0; }
+.scope-list .check input { flex: none; margin-top: 1px; }
+#btn-export { margin-top: 6px; }
 input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; }
 .warn-text { color: var(--tape); font-weight: 700; font-size: .9rem; margin-top: 6px; }
 .share-note { font-size: .92rem; margin: 0 0 14px; }
@@ -786,7 +805,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
       <div class="seg" data-name="theme" role="group" aria-labelledby="theme-label"><button type="button" data-value="auto" aria-pressed="true">Auto</button><button type="button" data-value="light" aria-pressed="false">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button><button type="button" data-value="sun" aria-pressed="false">Bright</button></div></div>
     <p class="hidden" id="cover-link-wrap"><button class="linkish" type="button" id="btn-cover">Cover calibration (coming soon)</button>: share quadrat photos to help build it.</p>
     <p><strong>How to cite:</strong> <span id="cite-text"></span> <button class="linkish" type="button" id="btn-copy-cite">Copy</button></p>
-    <p>&copy; 2026 Oliver R Thomas. The code is free and open source under the <a href="LICENSE.txt" target="_blank" rel="noopener">MIT licence</a>; the QuadratNotes name and logo are not covered by it.</p>
+    <p>&copy; 2026 Oliver R Thomas. The code is free and open source under the <a href="LICENSE.txt" target="_blank" rel="noopener">MIT licence</a>. The QuadratNotes name, logo and habitat artwork are &copy; Oliver R Thomas, all rights reserved, and may not be used without permission.</p>
     <p class="hidden" id="contact-about">Questions, bugs or ideas: <a id="contact-link" href="#"></a></p>
   </div>
   </details>
@@ -1279,7 +1298,6 @@ details.about-box, details.about-box * { box-sizing: border-box; }
         <button type="button" data-value="Pebbles">Pebbles</button>
         <button type="button" data-value="Mixed">Mixed</button>
       </div>
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="f-pool"> Quadrat is in a rock pool</label>
     </div>
 
     <div class="field">
@@ -1494,6 +1512,15 @@ details.about-box, details.about-box * { box-sizing: border-box; }
     <input type="file" id="f-gallery" class="sr-file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
   </div>
 
+  <div class="field pool-field" id="pool-field">
+    <span class="label" id="pool-label">Pool or standing water</span>
+    <div class="seg" data-name="pool" role="group" aria-labelledby="pool-label">
+      <button type="button" data-value="none" aria-pressed="true">None</button>
+      <button type="button" data-value="part">Part</button>
+      <button type="button" data-value="whole">Whole quadrat</button>
+    </div>
+  </div>
+
   <div class="field">
     <label for="f-notes">Notes <span class="hint">fauna, burrows, damage</span></label>
     <textarea id="f-notes"></textarea>
@@ -1567,10 +1594,10 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   <div class="info-panel hidden" id="ex-list-info"><dl id="ex-list-dl"></dl></div>
   <ul class="qlist" id="qlist"></ul>
   <div class="empty hidden" id="q-empty">No quadrats yet. Record your first one on the Record tab.</div>
-  <section class="what-next hidden" id="what-next" aria-labelledby="h-next">
-    <h2 id="h-next">What next?</h2>
+  <details class="what-next hidden" id="what-next">
+    <summary><h2 id="h-next">What next?</h2></summary>
     <div id="wn-body"></div>
-  </section>
+  </details>
   <div class="del-survey hidden" id="del-survey-wrap"><button class="btn btn-small btn-danger" type="button" id="btn-del-survey">Delete this survey</button></div>
 </section>
 
@@ -1583,31 +1610,31 @@ details.about-box, details.about-box * { box-sizing: border-box; }
     <span class="label">What to export</span>
     <div class="seg" data-name="scope">
       <button type="button" data-value="current" aria-pressed="true">This survey</button>
+      <button type="button" data-value="choose">Choose</button>
       <button type="button" data-value="all">All surveys</button>
     </div>
+    <div class="scope-list hidden" id="scope-list" role="group" aria-label="Surveys to export"></div>
+    <p class="hint hidden" id="scope-note">The surveys you pick come out together in one set of files; the survey_id column keeps them apart.</p>
   </div>
 
-  <div class="export-actions">
-    <button class="btn btn-primary btn-wide" type="button" id="btn-zip">Download data and photos (.zip)</button>
-    <button class="btn btn-wide" type="button" id="btn-csv">Download quadrats table (.csv)</button>
-    <button class="btn btn-wide" type="button" id="btn-sp-csv">Download species table (.csv)</button>
-  </div>
+  <fieldset class="field export-ticks" id="export-ticks">
+    <legend class="label">Include</legend>
+    <label class="check"><input type="checkbox" value="quadrats" checked> Quadrats table (.csv)<span class="hint tick-hint">One row per quadrat. Opens in R or Excel. Random or fixed points come with it.</span></label>
+    <label class="check"><input type="checkbox" value="species" checked> Species table (.csv)<span class="hint tick-hint">One row per species in each quadrat.</span></label>
+    <label class="check"><input type="checkbox" value="photos" checked> Photos<span class="hint tick-hint">Every quadrat photo, named by survey and quadrat.</span></label>
+    <label class="check"><input type="checkbox" value="geojson"> Map file for QGIS, ArcGIS or R (GeoJSON)</label>
+    <label class="check"><input type="checkbox" value="kml"> Map file for Google Earth (KML)</label>
+    <label class="check"><input type="checkbox" value="dwc"> For OBIS / GBIF (Darwin Core archive)<span class="hint tick-hint dwc-summary" id="dwc-summary"></span></label>
+    <label class="check"><input type="checkbox" value="backup"> Backup of everything on this phone<span class="hint tick-hint">Can be restored into the app if your phone is lost. Counts as a backup.</span></label>
+  </fieldset>
+  <button class="btn btn-primary btn-wide" type="button" id="btn-export">Download (.zip)</button>
+  <p class="hint" id="export-what"></p>
 
-  <details class="about-box more-formats">
-  <summary>More formats</summary>
+  <details class="about-box more-formats" id="dwc-box">
+  <summary>OBIS / GBIF options</summary>
   <div class="about">
-  <h3 class="mf-head">Map files</h3>
-  <p class="hint share-note">One point per quadrat with its details and species, plus the survey area and random points if you used them. GeoJSON opens in QGIS, ArcGIS and R; KML opens in Google Earth and Google My Maps.</p>
-  <div class="map-btns">
-    <button class="btn" type="button" id="btn-geojson">GeoJSON</button>
-    <button class="btn" type="button" id="btn-kml">KML</button>
-  </div>
-  <h3 class="mf-head">For OBIS / GBIF</h3>
   <p class="hint share-note">For sharing with biodiversity databases such as OBIS and GBIF. This downloads a Darwin Core file to your phone; nothing is uploaded. Send it on yourself, for example to <a href="https://www.eurobis.org/" target="_blank" rel="noopener">EurOBIS</a>, and check it first with <a href="https://www.gbif.org/tools/data-validator" target="_blank" rel="noopener">GBIF's data validator</a> if you like.</p>
-  <button class="btn btn-wide" type="button" id="btn-dwc">Download for OBIS / GBIF (.zip)</button>
-  <p class="hint dwc-summary" id="dwc-summary"></p>
-  <button class="linkish" type="button" id="btn-dwc-opts" aria-expanded="false" aria-controls="dwc-options">Options</button>
-  <div class="hidden" id="dwc-options">
+  <div id="dwc-options">
   <div class="field">
     <label for="dwc-licence">Licence for your data</label>
     <select id="dwc-licence">
@@ -1630,7 +1657,12 @@ details.about-box, details.about-box * { box-sizing: border-box; }
   </div>
   <label class="check"><input type="checkbox" id="dwc-names"> Include surveyor names in the records</label>
   </div>
-  <h3 class="mf-head" id="h-datashare">Data sharing options</h3>
+  </div>
+  </details>
+
+  <details class="about-box more-formats share-formats">
+  <summary id="h-datashare">Data sharing options</summary>
+  <div class="about">
   <p class="hint share-note" id="ss-hint"><strong>Seagrass photos:</strong> we suggest <a href="https://seagrassspotter.org/" target="_blank" rel="noopener">SeagrassSpotter</a>, run by the charity Project Seagrass. Your sightings go straight into seagrass mapping and research. Upload photos as sightings on the <a href="https://seagrassspotter.org/sightings/upload" target="_blank" rel="noopener">SeagrassSpotter upload page</a>; each photo in the data and photos zip carries its quadrat's location and time, so you can check the place and date as you go. SeagrassSpotter records are also shared with OBIS, so choose one route for a survey's seagrass: SeagrassSpotter, or the Darwin Core file above, not both.</p>
   <p class="hint share-note" id="inat-hint"><strong>Other wildlife:</strong> <a href="https://www.inaturalist.org/" target="_blank" rel="noopener">iNaturalist</a> is a free community where people share photos of wildlife and help each other identify them. Records the community agrees on are shared with GBIF. Photos in the data and photos zip are already set up for it: each carries its quadrat's location, time and species list, so the <a href="https://www.inaturalist.org/observations/upload" target="_blank" rel="noopener">iNaturalist uploader</a> fills in the place and date. Add one organism per observation, and tick Captive / cultivated for planted seagrass.</p>
   </div>
@@ -1638,7 +1670,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 
   <div class="share-box hidden" id="ex-share">
     <h2 id="h-exshare">Help build Cover calibration</h2>
-    <p>A way to calibrate your cover estimates against checked quadrat photos, so estimates match between surveyors. It needs photos from every habitat. Tap one of yours to share it; you'll see exactly what's sent first.</p>
+    <p>A way to calibrate your cover estimates against checked quadrat photos, so estimates match between surveyors. It needs photos from every habitat. Tap one of yours to share it; you'll see exactly what's sent first. Only photos taken with the app's camera button, on quadrats with cover or species recorded, can be shared.</p>
     <div class="ex-photos" id="ex-photos"></div>
     <p class="hint" id="ex-share-more"></p>
     <p><button class="linkish" type="button" id="btn-ex-cover">How many photos so far</button></p>
@@ -1708,7 +1740,7 @@ details.about-box, details.about-box * { box-sizing: border-box; }
 <script>
 /* ===== Settings: fill these in before launch ===== */
 const APP_CONFIG = {
-  version: "0.24.0",
+  version: "0.25.0",
   supportUrl: "https://ko-fi.com/quadratnotes",
   photoShareUrl: "https://quadratnotes-photos.quadratnotes.workers.dev",   // address of the photo upload service (services/photo-upload); empty hides photo sharing and Cover calibration    // e.g. "https://ko-fi.com/yourname" (leave empty to hide)
   contactEmail: "hello@quadratnotes.com",  // leave empty to hide
@@ -2723,6 +2755,7 @@ const APP_CONFIG = {
   $("#btn-gallery").addEventListener("click", () => $("#f-gallery").click());
   async function addPhotos(e) {
     const files = Array.from(e.target.files || []);
+    const fromCamera = e.target.id === "f-camera"; // camera button, not chosen from the phone's photos
     e.target.value = "";
     if (!files.length) return;
     state.pendingPhotos += files.length;
@@ -2731,7 +2764,7 @@ const APP_CONFIG = {
     for (const f of files) {
       try {
         const blob = await compress(f);
-        state.photos.push({ id: uid(), blob, url: URL.createObjectURL(blob), isNew: true });
+        state.photos.push({ id: uid(), blob, url: URL.createObjectURL(blob), isNew: true, src: fromCamera ? "camera" : "gallery" });
         added++;
       } catch (err) {
         toast("Couldn't add that photo. Try choosing it from your phone instead.", true);
@@ -2760,7 +2793,7 @@ const APP_CONFIG = {
         renderPhotos();
       });
       d.append(img, x);
-      if (APP_CONFIG.photoShareUrl && state.editingId && !p.isNew) {
+      if (APP_CONFIG.photoShareUrl && state.editingId && !p.isNew && p.src !== "gallery") {
         const w = document.createElement("div"); w.className = "thumb-wrap";
         const sh = document.createElement("button"); sh.type = "button"; sh.className = "linkish"; sh.textContent = sharedIds().has(p.id) ? "Shared ✓" : "Share";
         sh.setAttribute("aria-label", "Share photo " + (idx + 1) + " as a reference photo");
@@ -2855,11 +2888,18 @@ const APP_CONFIG = {
   // Photos already shared from this phone, so they're marked and not offered twice.
   function sharedIds() { try { return new Set(JSON.parse(localStorage.getItem("qn-shared") || "[]")); } catch (e) { return new Set(); } }
   function markShared(id) { try { const a = [...sharedIds(), id].slice(-500); localStorage.setItem("qn-shared", JSON.stringify(a)); } catch (e) {} }
+  // Safety: only photos taken with the app's camera button (not picked from the phone's gallery) on a saved quadrat
+  // that has something recorded can be shared. Photos from before 0.25.0 have no source and are allowed.
+  const quadratHasData = q => !!q && (q.cover != null || q.bare != null || (Array.isArray(q.taxa) && q.taxa.some(t => isPresent(t) || t.shoots != null)));
+  const canSharePhoto = (p, q) => !!p && p.src !== "gallery" && quadratHasData(q);
   async function openShare(quadratId, blob, ret, photoId) {
     if (!APP_CONFIG.photoShareUrl || !quadratId || !blob) return;
     const q = await get("quadrats", quadratId);
     const s = q && (state.session && state.session.id === q.sessionId ? state.session : await get("sessions", q.sessionId));
     if (!q || !s) { toast("Save the quadrat first", true); return; }
+    const ph = photoId ? await get("photos", photoId) : null;
+    if (ph && ph.src === "gallery") { toast("Only photos taken with the app's camera button can be shared, not ones chosen from your phone's photos.", true); return; }
+    if (!quadratHasData(q)) { toast("Record the cover or species for this quadrat first, then share its photo.", true); return; }
     if (share && share.url) URL.revokeObjectURL(share.url);
     share = { blob, url: URL.createObjectURL(blob), meta: shareMeta(q, s), qn: q.quadrat, ret: ret || "record", photoId: photoId || null };
     $("#sh-img").src = share.url;
@@ -2900,6 +2940,7 @@ const APP_CONFIG = {
       window.scrollTo(0, 0);
     } catch (e) {
       toast(e.network ? "Couldn't reach the photo service. Check your signal and try again; nothing was sent."
+        : /^refused 429/.test(e.message) ? "The photo service has had its daily share of photos. Please try again tomorrow; nothing was sent."
         : "The photo service didn't accept this photo, so nothing was saved. Please tell us via Contact (" + String(e.message).slice(8, 40) + ").", true);
       btn.disabled = false; btn.textContent = "Send photo";
     }
@@ -2942,7 +2983,8 @@ const APP_CONFIG = {
     try { if (localStorage.getItem("qn-share-ask") === "off") return; } catch (e) {}
     let asked = []; try { asked = JSON.parse(localStorage.getItem("qn-share-asked") || "[]"); } catch (e) {}
     if (asked.includes(sessionId)) return;
-    const ph = (await byIndex("photos", "quadratId", quadratId)).find(x => !sharedIds().has(x.id));
+    const q = await get("quadrats", quadratId);
+    const ph = (await byIndex("photos", "quadratId", quadratId)).find(x => !sharedIds().has(x.id) && canSharePhoto(x, q));
     if (!ph) return;
     try { localStorage.setItem("qn-share-asked", JSON.stringify([...asked, sessionId].slice(-200))); } catch (e) {}
     nudge = { quadratId, id: ph.id, blob: ph.blob, url: URL.createObjectURL(ph.blob) };
@@ -2962,7 +3004,7 @@ const APP_CONFIG = {
     if (!APP_CONFIG.photoShareUrl) { box.classList.add("hidden"); return; }
     const [photos, quads] = await Promise.all([all("photos"), all("quadrats")]);
     const qById = new Map(quads.map(q => [q.id, q]));
-    const list = photos.filter(p => qById.has(p.quadratId))
+    const list = photos.filter(p => qById.has(p.quadratId) && canSharePhoto(p, qById.get(p.quadratId)))
       .sort((a, b) => String(qById.get(b.quadratId).recordedAt).localeCompare(String(qById.get(a.quadratId).recordedAt)));
     box.classList.toggle("hidden", !list.length);
     const wrap = $("#ex-photos"); wrap.innerHTML = "";
@@ -2993,6 +3035,7 @@ const APP_CONFIG = {
     renderPhotos();
     setCover(null, false);
     ["#f-shoots", "#f-height", "#f-algae", "#f-notes", "#f-plot"].forEach(s => { $(s).value = ""; });
+    setSeg("pool", "none");
     if (!keepSticky) $("#f-transect").value = "";
     renderDesignFields();
     suggestDistance();
@@ -3104,7 +3147,7 @@ const APP_CONFIG = {
     const id = state.editingId || uid();
 
     for (const p of state.photos) {
-      if (p.isNew) { await put("photos", { id: p.id, quadratId: id, blob: p.blob }); p.isNew = false; }
+      if (p.isNew) { await put("photos", { id: p.id, quadratId: id, blob: p.blob, ...(p.src ? { src: p.src } : {}) }); p.isNew = false; }
     }
     for (const pid of state.removedPhotoIds) await del("photos", pid);
 
@@ -3120,6 +3163,7 @@ const APP_CONFIG = {
       alt: (state.gpsMode === "live" && state.live && lat !== null) ? (state.live.alt != null ? Math.round(state.live.alt * 100) / 100 : null) : (state.gpsMode === "saved" && existing ? (existing.alt ?? null) : null),
       altAcc: (state.gpsMode === "live" && state.live && lat !== null) ? accR(state.live.altAcc) : (state.gpsMode === "saved" && existing ? (existing.altAcc ?? null) : null),
       ...specific,
+      pool: hasPoolField() ? getSeg("pool") : null,
       notes: $("#f-notes").value.trim(),
       photoIds: state.photos.map(p => p.id),
       transect: designOf() === "transect" ? ($("#f-transect").value.trim() || null) : null,
@@ -3183,8 +3227,9 @@ const APP_CONFIG = {
     $("#f-plot").value = q.plot || "";
     checkAlgae();
     $("#f-notes").value = q.notes || "";
+    setSeg("pool", poolOf(q));
     const photos = await byIndex("photos", "quadratId", id);
-    state.photos = photos.map(p => ({ id: p.id, blob: p.blob, url: URL.createObjectURL(p.blob), isNew: false }));
+    state.photos = photos.map(p => ({ id: p.id, blob: p.blob, url: URL.createObjectURL(p.blob), isNew: false, src: p.src || null }));
     renderPhotos();
     $("#editing-label").textContent = "Editing quadrat " + q.quadrat;
     $("#editing-bar").classList.remove("hidden");
@@ -3367,8 +3412,8 @@ const APP_CONFIG = {
   function goExport(targetId, openMore) {
     show("export");
     setTimeout(() => {
-      if (openMore) { const d = $(".more-formats"); if (d) d.open = true; }
-      const t = targetId && $("#" + targetId); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      const t = targetId && $("#" + targetId);
+      const d = t && t.closest("details"); if (d) d.open = true; if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
   }
   function renderWhatNext(sess, qs, seagrass) {
@@ -3376,6 +3421,13 @@ const APP_CONFIG = {
     box.classList.toggle("hidden", !qs.length);
     body.innerHTML = "";
     if (!qs.length) return;
+    // Open by itself only the first time a survey's Data tab is seen; after that it stays a one-line heading.
+    if (box.dataset.sess !== sess.id) {
+      box.dataset.sess = sess.id;
+      let seen = []; try { seen = JSON.parse(localStorage.getItem("qn-wn-seen") || "[]"); } catch (e) {}
+      box.open = !seen.includes(sess.id);
+      if (box.open) { seen.push(sess.id); try { localStorage.setItem("qn-wn-seen", JSON.stringify(seen.slice(-200))); } catch (e) {} }
+    }
     const item = (title, text, btnText, onClick) => {
       const li = document.createElement("li");
       const b = document.createElement("b"); b.textContent = title;
@@ -3392,12 +3444,48 @@ const APP_CONFIG = {
     const ol = document.createElement("ol");
     ol.append(
       item("Back it up", "Save a backup file, so this survey is safe if anything happens to your phone.", "Back up", () => goExport("h-backup")),
-      item("Get the data out", "The quadrats and species tables (.csv) open in R or Excel; GeoJSON and KML, under More formats, open in QGIS or Google Earth.", "Go to Export", () => goExport()),
+      item("Get the data out", "Tick what you want (tables for R or Excel, photos, map files for QGIS or Google Earth) and download it all in one file.", "Go to Export", () => goExport()),
       seagrass
         ? item("Share the records", "Send seagrass sightings to SeagrassSpotter, or use the OBIS / GBIF download, so they feed into mapping and research. Use one route, not both.", "Data sharing options", () => goExport("h-datashare", true))
         : item("Share the records", "Share species records through iNaturalist, or the OBIS / GBIF download, so others can find and use them.", "Data sharing options", () => goExport("h-datashare", true))
     );
     body.append(ol);
+  }
+  // Base maps for every map: satellite (Esri World Imagery, better for coastlines) by default, street map
+  // (OpenStreetMap) as the alternative; the choice is remembered. Plus a metric scale bar.
+  const BASEMAPS = {
+    sat: { label: "Satellite", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      opts: { maxZoom: 20, maxNativeZoom: 18,
+        attribution: 'Imagery &copy; <a href="https://www.esri.com/" rel="noopener">Esri</a>, Maxar, Earthstar Geographics and the GIS User Community' } },
+    street: { label: "Map", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      opts: { maxZoom: 20, maxNativeZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' } }
+  };
+  const allMaps = new Set();
+  const baseChoice = () => { try { return localStorage.getItem("qn-basemap") === "street" ? "street" : "sat"; } catch (e) { return "sat"; } };
+  function addBaseMap(map) {
+    map._qnBase = null;
+    const show = key => {
+      if (map._qnBase) map.removeLayer(map._qnBase);
+      const b = BASEMAPS[key];
+      map._qnBase = L.tileLayer(b.url, Object.assign({ crossOrigin: true }, b.opts)).addTo(map);
+      map._qnBase.bringToBack();
+      if (map._qnBtn) { map._qnBtn.textContent = key === "sat" ? "Map" : "Satellite";
+        map._qnBtn.setAttribute("aria-label", key === "sat" ? "Show street map" : "Show satellite view"); }
+      map.getContainer().classList.toggle("map-sat", key === "sat");
+    };
+    const Switch = L.Control.extend({ options: { position: "topright" }, onAdd() {
+      const div = L.DomUtil.create("div", "leaflet-bar basemap-switch");
+      const a = L.DomUtil.create("a", "", div); a.href = "#"; a.setAttribute("role", "button"); map._qnBtn = a;
+      L.DomEvent.disableClickPropagation(div);
+      L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e);
+        const next = baseChoice() === "sat" ? "street" : "sat";
+        try { localStorage.setItem("qn-basemap", next); } catch (err) {}
+        allMaps.forEach(m => m._qnShow(next)); });
+      return div; } });
+    new Switch().addTo(map);
+    L.control.scale({ metric: true, imperial: false, position: "bottomleft", maxWidth: 120 }).addTo(map);
+    map._qnShow = show; allMaps.add(map);
+    show(baseChoice());
   }
   async function renderSurveyView(qs) {
     const box = $("#survey-view");
@@ -3465,20 +3553,19 @@ const APP_CONFIG = {
     if (!sv.map) {
       el.textContent = "";
       sv.map = L.map("sv-map", { zoomControl: true, attributionControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(sv.map);
+      addBaseMap(sv.map);
       sv.layer = L.layerGroup().addTo(sv.map);
     }
     sv.layer.clearLayers();
     const pts = [];
     const area = sess.plan && sess.plan.kind !== "fixed" && Array.isArray(sess.plan.corners) && sess.plan.corners.length >= 3 ? sess.plan.corners : null;
     if (area) { // the random-point survey area, behind the dots
-      L.polygon(area, { color: "#10181B", weight: 1.5, dashArray: "5 5", fillColor: "#2D6A4F", fillOpacity: .08, interactive: false }).addTo(sv.layer);
+      L.polygon(area, { color: "#10181B", weight: 1.5, dashArray: "5 5", className: "area-line", fillColor: "#2D6A4F", fillOpacity: .08, interactive: false }).addTo(sv.layer);
       area.forEach(c => pts.push(c));
     }
     placed.forEach(q => {
       const v = value(q);
-      const m = L.circleMarker([q.lat, q.lon], { radius: 8, weight: 1.5, color: "#10181B", fillColor: rampColour(v / maxV), fillOpacity: .95 });
+      const m = L.circleMarker([q.lat, q.lon], { radius: 8, weight: 2, color: "#FFFFFF", fillColor: rampColour(v / maxV), fillOpacity: .95 });
       const pop = document.createElement("div"); pop.className = "sv-pop";
       const t = document.createElement("b"); t.textContent = "Q" + q.quadrat + (seagrass ? ": " + v + "% cover" : ": " + v + (v === 1 ? " species" : " species"));
       pop.append(t);
@@ -3577,7 +3664,7 @@ const APP_CONFIG = {
   const COLS = ["survey_id", "quadrat_id", "site", "surveyor", "survey_date", "habitat", "survey_template", "region", "quadrat_shape", "quadrat_side_cm", "quadrat_diameter_cm", "quadrat_area_m2", "sampling_design", "survey_area_m2",
     "conditions_time", "weather", "air_temp_c", "wind_speed_kmh", "wind_from", "wind_gust_kmh", "pressure_hpa", "tide_height_m_msl", "tide_state",
     "quadrat", "transect", "distance_from_start_m", "plot_id", "point_id", "planned_latitude", "planned_longitude", "distance_from_point_m", "recorded_at", "latitude", "longitude", "gps_accuracy_m", "gps_altitude_m", "gps_altitude_accuracy_m", "seagrass_cover_pct", "n_species", "epiphytes",
-    "algae_cover_pct", "sediment", "zone", "height_above_cd_m", "elevation_m", "substrate", "rock_pool", "bare_rock_pct", "canopy_total_pct", "understorey_total_pct",
+    "algae_cover_pct", "sediment", "zone", "height_above_cd_m", "elevation_m", "substrate", "pool", "bare_rock_pct", "canopy_total_pct", "understorey_total_pct",
     "bare_ground_pct", "litter_pct", "vegetation_height_mean_cm", "vegetation_height_n", "vegetation_heights_cm", "grazing",
     "boot_sink_cm", "black_layer_depth_cm", "surface_water_pct", "ripples", "core_id", "cover_grid_squares", "bare_grid_squares",
     "photo_files", "notes"];
@@ -3615,7 +3702,7 @@ const APP_CONFIG = {
   async function gather(scope) {
     const sessions = await all("sessions");
     const codes = codeMap(sessions);
-    const chosen = scope === "all" ? sessions : sessions.filter(s => state.session && s.id === state.session.id);
+    const chosen = scopeSessions(scope, sessions);
     const rows = [];
     const spRows = [];
     const mapItems = [];
@@ -3659,7 +3746,7 @@ const APP_CONFIG = {
           latitude: q.lat, longitude: q.lon, gps_accuracy_m: q.acc, gps_altitude_m: q.alt ?? null, gps_altitude_accuracy_m: q.altAcc ?? null, seagrass_cover_pct: sg ? q.cover : null, n_species: sg ? tx.length : tx.filter(isPresent).length,
           epiphytes: sg ? q.epiphytes : null, algae_cover_pct: sg ? q.algae : null, sediment: (sg || mf) ? q.sediment : null,
           zone: sg ? null : q.zone, height_above_cd_m: rk ? q.heightCD : null, elevation_m: (sm || mf) ? q.elevation : null, substrate: rk ? q.substrate : null,
-          rock_pool: rk ? (q.rockPool ? "yes" : "no") : null, bare_rock_pct: rk ? q.bare : null, canopy_total_pct: rk ? q.canopyTotal : null, understorey_total_pct: rk ? q.underTotal : null,
+          pool: poolOf(q), bare_rock_pct: rk ? q.bare : null, canopy_total_pct: rk ? q.canopyTotal : null, understorey_total_pct: rk ? q.underTotal : null,
           bare_ground_pct: sm ? q.bare : null, litter_pct: sm ? q.litter : null, vegetation_height_mean_cm: sm ? q.vegHeight : null,
           vegetation_height_n: sm ? (vh.length || null) : null, vegetation_heights_cm: sm ? vh.join(";") : null, grazing: sm ? q.grazing : null,
           boot_sink_cm: mf ? q.sink : null, black_layer_depth_cm: mf ? q.blackLayer : null, surface_water_pct: mf ? q.water : null,
@@ -3714,7 +3801,7 @@ const APP_CONFIG = {
       }
     }
     const csv = [QCOLS.join(",")].concat(rows.map(r => r.map(csvCell).join(","))).join("\r\n") + "\r\n";
-    const base = scope === "all" ? "all-surveys_" + today() : (state.session ? slug(state.session.site) + "_" + state.session.date : "survey");
+    const base = scopeBase(scope, chosen);
     const spCsv = [SP_COLS.join(",")].concat(spRows.map(r => r.map(csvCell).join(","))).join("\r\n") + "\r\n";
     const plans = chosen.filter(s => s.plan && Array.isArray(s.plan.points) && s.plan.corners && s.plan.corners.length >= 3)
       .sort((a, b) => a.date.localeCompare(b.date)).map(s => ({ s, code: codes.get(s.id),
@@ -3795,7 +3882,7 @@ const APP_CONFIG = {
   async function buildDwc(scope) {
     const sessions = await all("sessions");
     const codes = codeMap(sessions);
-    const chosen = (scope === "all" ? sessions : sessions.filter(x => state.session && x.id === state.session.id)).filter(x => !x.example).sort((a, b) => a.date.localeCompare(b.date));
+    const chosen = scopeSessions(scope, sessions).filter(x => !x.example).sort((a, b) => a.date.localeCompare(b.date));
     const licKey = $("#dwc-licence").value, lic = LICENCES[licKey];
     const prec = getSeg("dwc-precision") || "exact";
     const withNames = $("#dwc-names").checked;
@@ -3859,7 +3946,7 @@ const APP_CONFIG = {
         if (lat != null) lats.push(lat);
         if (lon != null) lons.push(lon);
         events.push({ eventID: qid, parentEventID: code, eventDate: q.recordedAt, samplingProtocol: protocol,
-          sampleSizeValue: area ?? "", sampleSizeUnit: area ? "square metre" : "", habitat: isC ? tpl.name : isM ? ["Intertidal mudflat", q.zone, q.sediment].filter(Boolean).join("; ") : isS ? ["Saltmarsh", q.zone].filter(Boolean).join("; ") : isR ? ["Rocky shore", q.zone, q.substrate, q.rockPool ? "rock pool" : null].filter(Boolean).join("; ") : "Seagrass meadow" + (q.sediment ? "; sediment: " + q.sediment : ""),
+          sampleSizeValue: area ?? "", sampleSizeUnit: area ? "square metre" : "", habitat: isC ? tpl.name : isM ? ["Intertidal mudflat", q.zone, q.sediment].filter(Boolean).join("; ") : isS ? ["Saltmarsh", q.zone].filter(Boolean).join("; ") : isR ? ["Rocky shore", q.zone, q.substrate, poolOf(q) === "whole" ? "rock pool" : poolOf(q) === "part" ? "part rock pool" : null].filter(Boolean).join("; ") : "Seagrass meadow" + (q.sediment ? "; sediment: " + q.sediment : ""),
           locality: s.site, decimalLatitude: lat ?? "", decimalLongitude: lon ?? "", geodeticDatum: lat != null ? "WGS84" : "",
           coordinateUncertaintyInMeters: unc ?? "", dataGeneralizations: gen, eventRemarks: q.notes || "" });
         const ev = (type, value, unit) => { if (value !== null && value !== undefined && value !== "") mof.push({ eventID: qid, measurementType: type, measurementValue: value, measurementUnit: unit || "" }); };
@@ -3885,7 +3972,6 @@ const APP_CONFIG = {
           ev("shore zone", q.zone, "");
           ev("height above chart datum", q.heightCD, "m");
           ev("substrate type", q.substrate, "");
-          ev("rock pool", q.rockPool ? "yes" : null, "");
           ev("bare rock cover", q.bare, "%");
           ev("total canopy cover", q.canopyTotal, "%");
           ev("total understorey cover", q.underTotal, "%");
@@ -3895,6 +3981,7 @@ const APP_CONFIG = {
         ev("epiphyte load on seagrass leaves", q.epiphytes, "");
         ev("sediment type", q.sediment, "");
         }
+        { const pl = poolOf(q); if (pl) ev("pool or standing water in quadrat", POOL_TEXT[pl], ""); }
         ev("transect", q.transect, "");
         ev("distance from start of transect", q.distance, "m");
         ev("fixed plot", q.plot, "");
@@ -4013,31 +4100,10 @@ const APP_CONFIG = {
       '<sampling><studyExtent><description><para>' + xmlEsc(sites.join("; ")) + '</para></description></studyExtent><samplingDescription><para>' + xmlEsc(habs.has("custom") ? "Quadrat surveys recorded with the surveyor's own species list and scoring method: " + perSession.filter(p => habitatOf(p.s) === "custom").map(p => tplOf(p.s)).filter(Boolean).map(t => t.name + " (species scored as " + cuMeasureText(t) + ")").filter((x, i, a) => a.indexOf(x) === i).join("; ") + (habs.size > 1 ? "; and coastal quadrat surveys." : ".") : habWord === "Seagrass" ? "Quadrat surveys of intertidal and shallow subtidal seagrass." : habWord === "Rocky shore" ? "Quadrat surveys of intertidal rocky shores." : habWord === "Saltmarsh" ? "Quadrat surveys of saltmarsh vegetation." : habWord === "Mudflat" ? "Quadrat surveys of intertidal mudflats." : "Quadrat surveys of intertidal and shallow subtidal coastal habitats.") + '</para></samplingDescription></sampling></methods>\n' +
       '</dataset>\n</eml:eml>\n';
 
-    const base = scope === "all" ? "all-surveys_" + today() : (state.session ? slug(state.session.site) + "_" + state.session.date : "survey");
+    const base = scopeBase(scope, scopeSessions(scope, sessions));
     return { base, files: { "event.txt": tsv(EVENT_COLS, events), "occurrence.txt": tsv(OCC_COLS, occ), "extendedmeasurementorfact.txt": tsv(MOF_COLS, mof), "meta.xml": meta, "eml.xml": eml },
       taxa: allNames.size, lookedUp };
   }
-  $("#btn-dwc").addEventListener("click", async () => {
-    const scope = getSeg("scope") || "current";
-    if (scope === "current" && !state.session) { toast("Open a survey first", true); return; }
-    if (typeof JSZip === "undefined") { toast("Zip export needs a connection the first time.", true); return; }
-    const btn = $("#btn-dwc");
-    btn.disabled = true; btn.textContent = "Preparing archive…";
-    try {
-      await put("meta", { key: "dwcCreator", value: $("#dwc-creator").value.trim() });
-      const out = await buildDwc(scope);
-      if (!out) { toast(state.session && state.session.example && scope !== "all" ? "The example survey is made-up data, so it isn't put into Darwin Core files." : "Nothing to export yet", true); return; }
-      const zip = new JSZip();
-      Object.entries(out.files).forEach(([n, c]) => zip.file(n, c));
-      const blob = await zip.generateAsync({ type: "blob" });
-      await saveFile(out.base + "_darwin-core.zip", blob);
-      if (out.taxa && out.lookedUp < out.taxa) toast("Archive saved with species names. " + (out.taxa - out.lookedUp) + " of " + out.taxa + " official species IDs couldn't be added; a data node can add them.", true);
-    } catch (e) {
-      toast("Couldn't build the archive", true);
-    } finally {
-      btn.disabled = false; btn.textContent = "Download for OBIS / GBIF (.zip)";
-    }
-  });
   get("meta", "dwcCreator").then(r => { if (r && r.value) $("#dwc-creator").value = r.value; }).catch(() => {});
 
   const LIC_SHORT = { "CC0": "CC0", "CC-BY": "CC BY 4.0", "CC-BY-NC": "CC BY-NC 4.0" };
@@ -4047,11 +4113,6 @@ const APP_CONFIG = {
       (p === "exact" ? "exact locations" : p === "0.01" ? "locations to about 1 km" : "locations to about 10 km") + ", " +
       ($("#dwc-names").checked ? "surveyor names included" : "no surveyor names") + ".";
   }
-  $("#btn-dwc-opts").addEventListener("click", () => {
-    const b = $("#btn-dwc-opts"), open = b.getAttribute("aria-expanded") !== "true";
-    b.setAttribute("aria-expanded", String(open)); b.textContent = open ? "Hide options" : "Options";
-    $("#dwc-options").classList.toggle("hidden", !open);
-  });
   $("#dwc-licence").addEventListener("change", renderDwcSummary);
   $("#dwc-names").addEventListener("change", renderDwcSummary);
   renderDwcSummary();
@@ -4123,6 +4184,26 @@ const APP_CONFIG = {
         : "Nothing on this phone has been backed up yet.";
     } catch (e) {}
   }
+  // Writes a full backup (every survey, quadrat, photo and template) into a zip, under prefix ("" or "backup/").
+  // Returns the time it was made, or null if there is nothing to back up.
+  async function addBackup(zip, prefix) {
+    const [sessions, quads, photos] = await Promise.all([all("sessions"), all("quadrats"), all("photos")]);
+    if (!sessions.length) return null;
+    const started = new Date().toISOString();
+    const folder = zip.folder(prefix + "photos");
+    photos.forEach(ph => folder.file(ph.id + ".jpg", ph.blob));
+    zip.file(prefix + BACKUP_JSON, JSON.stringify({
+      app: "QuadratNotes", format: BACKUP_FORMAT, appVersion: APP_CONFIG.version, created: started,
+      counts: { surveys: sessions.length, quadrats: quads.length, photos: photos.length },
+      sessions, quadrats: quads, templates: await loadTemplates(), photos: photos.map(ph => ({ id: ph.id, quadratId: ph.quadratId, file: "photos/" + ph.id + ".jpg", ...(ph.src ? { src: ph.src } : {}) }))
+    }, null, 1));
+    zip.file(prefix + "README.txt", "QuadratNotes backup made " + started + " with app version " + APP_CONFIG.version + ".\r\n" +
+      sessions.length + " surveys, " + quads.length + " quadrats, " + photos.length + " photos.\r\n\r\n" +
+      "To restore: open https://quadratnotes.com, go to Export, tap 'Restore from a backup' and choose the zip file this came in (keep it zipped).\r\n" +
+      "Restoring adds surveys to the phone without changing anything already there.\r\n\r\n" +
+      "For analysis, use the CSV files instead: the backup is for keeping your data safe.\r\n");
+    return started;
+  }
   async function makeBackup(btn) {
     if (typeof JSZip === "undefined") { toast("Backups need a connection the first time the app is used. Try again with signal.", true); return; }
     const [sessions, quads, photos] = await Promise.all([all("sessions"), all("quadrats"), all("photos")]);
@@ -4130,20 +4211,8 @@ const APP_CONFIG = {
     const label = btn ? btn.textContent : "";
     if (btn) { btn.disabled = true; btn.textContent = "Preparing backup…"; }
     try {
-      const started = new Date().toISOString();
       const zip = new JSZip();
-      const folder = zip.folder("photos");
-      photos.forEach(ph => folder.file(ph.id + ".jpg", ph.blob));
-      zip.file(BACKUP_JSON, JSON.stringify({
-        app: "QuadratNotes", format: BACKUP_FORMAT, appVersion: APP_CONFIG.version, created: started,
-        counts: { surveys: sessions.length, quadrats: quads.length, photos: photos.length },
-        sessions, quadrats: quads, templates: await loadTemplates(), photos: photos.map(ph => ({ id: ph.id, quadratId: ph.quadratId, file: "photos/" + ph.id + ".jpg" }))
-      }, null, 1));
-      zip.file("README.txt", "QuadratNotes backup made " + started + " with app version " + APP_CONFIG.version + ".\r\n" +
-        sessions.length + " surveys, " + quads.length + " quadrats, " + photos.length + " photos.\r\n\r\n" +
-        "To restore: open https://quadratnotes.com, go to Export, tap 'Restore from a backup' and choose this zip file (keep it zipped).\r\n" +
-        "Restoring adds surveys to the phone without changing anything already there.\r\n\r\n" +
-        "For analysis, use the CSV export instead: this file is for keeping your data safe.\r\n");
+      const started = await addBackup(zip, "");
       const blob = await zip.generateAsync({ type: "blob" });
       const d = new Date(started);
       const name = "quadratnotes-backup_" + today() + "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".zip";
@@ -4174,12 +4243,14 @@ const APP_CONFIG = {
   // Adds what's in a backup without overwriting: new surveys, quadrats and photos are added; a quadrat that is
   // already here is only replaced if the backup holds a newer edit of it. Survey codes that clash get a suffix.
   async function restoreBackup(file) {
-    const notBackup = "That file isn't a QuadratNotes backup. Choose the backup zip (the one starting quadratnotes-backup), not a data export.";
+    const notBackup = "That file has no QuadratNotes backup in it. Choose a backup zip (starting quadratnotes-backup), or an export made with Backup ticked.";
     if (typeof JSZip === "undefined") { toast("Restoring needs a connection the first time the app is used. Try again with signal.", true); return null; }
     let zip, data;
     try { zip = await JSZip.loadAsync(file); } catch (e) { toast(notBackup, true); return null; }
-    const jf = zip.file(BACKUP_JSON);
+    // A backup on its own, or inside an export zip (backup/ folder).
+    const jf = zip.file(BACKUP_JSON) || zip.file("backup/" + BACKUP_JSON);
     if (!jf) { toast(notBackup, true); return null; }
+    const bpre = jf.name.slice(0, jf.name.length - BACKUP_JSON.length);
     try { data = JSON.parse(await jf.async("string")); } catch (e) { toast("This backup is damaged and can't be read", true); return null; }
     if (!data || data.app !== "QuadratNotes" || !Array.isArray(data.sessions) || !Array.isArray(data.quadrats)) { toast(notBackup, true); return null; }
     if (data.format > BACKUP_FORMAT) { toast("This backup was made by a newer version of QuadratNotes. Update the app (close and reopen it), then try again.", true); return null; }
@@ -4222,10 +4293,10 @@ const APP_CONFIG = {
     for (const id of wantPhotos) {
       if (haveP.has(id)) continue;
       const meta = photoMeta.get(id);
-      const zf = zip.file(meta && meta.file ? meta.file : "photos/" + id + ".jpg");
+      const zf = zip.file(bpre + (meta && meta.file ? meta.file : "photos/" + id + ".jpg"));
       if (!zf) { r.missingPhotos++; continue; }
       const blob = new Blob([await zf.async("arraybuffer")], { type: "image/jpeg" });
-      await put("photos", { id, quadratId: meta ? meta.quadratId : null, blob });
+      await put("photos", { id, quadratId: meta ? meta.quadratId : null, blob, ...(meta && meta.src ? { src: meta.src } : {}) });
       haveP.add(id);
       r.photos++;
     }
@@ -4326,20 +4397,6 @@ const APP_CONFIG = {
       '<Style id="done"><IconStyle><color>ff1f48d9</color><scale>0.6</scale></IconStyle></Style>' +
       '<Style id="skip"><IconStyle><color>ff8c8f8a</color><scale>0.6</scale></IconStyle></Style>\n' + folders + "\n</Document></kml>\n";
   }
-  async function exportMap(kind) {
-    const scope = getSeg("scope") || "current";
-    if (scope === "current" && !state.session) { toast("Open a survey first", true); return; }
-    const out = await gather(scope);
-    if (!out.rows && !out.plans.length) { toast("Nothing to export yet", true); return; }
-    const n = located(out.mapItems).length, missing = out.mapItems.length - n;
-    if (!n && !out.plans.length) { toast("None of these quadrats has a location, so there's nothing to map", true); return; }
-    if (kind === "geojson") await saveFile(out.base + "_map.geojson", buildGeoJSON(out.mapItems, out.plans, out.fixed));
-    else await saveFile(out.base + "_map.kml", buildKML(out.mapItems, "QuadratNotes: " + out.base, out.plans, out.fixed));
-    if (missing) toast(missing + (missing === 1 ? " quadrat has" : " quadrats have") + " no location and " + (missing === 1 ? "was" : "were") + " left off the map", true);
-  }
-  $("#btn-geojson").addEventListener("click", () => exportMap("geojson"));
-  $("#btn-kml").addEventListener("click", () => exportMap("kml"));
-
   const MIME = { ".json": "application/json", ".zip": "application/zip", ".csv": "text/csv", ".geojson": "application/geo+json", ".kml": "application/vnd.google-earth.kml+xml" };
   const mimeOf = f => MIME[(f.match(/\.[a-z]+$/i) || [""])[0].toLowerCase()] || "application/octet-stream";
   async function saveFile(filename, data) {
@@ -4381,44 +4438,129 @@ const APP_CONFIG = {
     return true;
   }
 
-  $("#btn-csv").addEventListener("click", async () => {
-    const scope = getSeg("scope") || "current";
-    if (scope === "current" && !state.session) { toast("Open a survey first", true); return; }
-    const out = await gather(scope);
-    if (!out.rows) { toast("Nothing to export yet", true); return; }
-    await saveFile(out.base + "_quadrats.csv", out.csv);
+  /* ---------- Export: tick what you want, one download ---------- */
+  // scope: "current" (open survey), "all", or "choose" (ticked surveys). Resolved to a list of sessions.
+  function exportScope() {
+    const v = getSeg("scope") || "current";
+    if (v === "choose") return { kind: "choose", ids: $$("#scope-list input:checked").map(i => i.value) };
+    return { kind: v };
+  }
+  function scopeSessions(scope, sessions) {
+    if (scope === "all" || (scope && scope.kind === "all")) return sessions;
+    if (scope && scope.kind === "choose") { const ids = new Set(scope.ids); return sessions.filter(s => ids.has(s.id)); }
+    return sessions.filter(s => state.session && s.id === state.session.id);
+  }
+  function scopeBase(scope, chosen) {
+    if (chosen.length === 1) return slug(chosen[0].site) + "_" + chosen[0].date;
+    if (scope === "all" || (scope && scope.kind === "all")) return "all-surveys_" + today();
+    return chosen.length + "-surveys_" + today();
+  }
+  const TICK_KEY = "qn-export-ticks";
+  const ticks = () => $$("#export-ticks input:checked").map(i => i.value);
+  function renderExportButton() {
+    const t = ticks(), btn = $("#btn-export");
+    const single = t.length === 1 ? { quadrats: ".csv", species: ".csv", geojson: ".geojson", kml: ".kml" }[t[0]] : null;
+    btn.textContent = btn.disabled ? btn.textContent : "Download (" + (single || ".zip") + ")";
+    btn.disabled = !t.length;
+    $("#export-what").textContent = t.length ? "" : "Tick at least one thing to download.";
+  }
+  try { const saved = JSON.parse(localStorage.getItem(TICK_KEY) || "null");
+    if (Array.isArray(saved)) $$("#export-ticks input").forEach(i => { i.checked = saved.includes(i.value); }); } catch (e) {}
+  $("#export-ticks").addEventListener("change", () => {
+    try { localStorage.setItem(TICK_KEY, JSON.stringify(ticks())); } catch (e) {}
+    renderExportButton();
   });
-  $("#btn-sp-csv").addEventListener("click", async () => {
-    const scope = getSeg("scope") || "current";
-    if (scope === "current" && !state.session) { toast("Open a survey first", true); return; }
-    const out = await gather(scope);
-    if (!out.rows) { toast("Nothing to export yet", true); return; }
-    await saveFile(out.base + "_species.csv", out.spCsv);
-  });
-  $("#btn-zip").addEventListener("click", async () => {
-    const scope = getSeg("scope") || "current";
-    if (scope === "current" && !state.session) { toast("Open a survey first", true); return; }
-    if (typeof JSZip === "undefined") { toast("Zip export needs a connection the first time. Use the CSV download for now.", true); return; }
-    const btn = $("#btn-zip");
+  async function renderScopeList() {
+    const choose = getSeg("scope") === "choose", box = $("#scope-list");
+    box.classList.toggle("hidden", !choose); $("#scope-note").classList.toggle("hidden", !choose);
+    if (!choose) return;
+    const keep = new Set($$("#scope-list input:checked").map(i => i.value));
+    if (!box.children.length && state.session) keep.add(state.session.id);
+    const [sessions, quads] = await Promise.all([all("sessions"), all("quadrats")]);
+    const n = new Map(); quads.forEach(q => n.set(q.sessionId, (n.get(q.sessionId) || 0) + 1));
+    box.innerHTML = "";
+    sessions.slice().sort((a, b) => b.date.localeCompare(a.date) || (a.site || "").localeCompare(b.site || "")).forEach(sv => {
+      const lab = document.createElement("label"); lab.className = "check";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = sv.id; cb.checked = keep.has(sv.id);
+      const k = n.get(sv.id) || 0;
+      lab.append(cb, " " + sv.site + ", " + niceDate(sv.date) + " (" + (HABITAT_NAME[sv.habitat] || sv.habitat) + ", " + k + (k === 1 ? " quadrat" : " quadrats") + (sv.example ? ", example" : "") + ")");
+      box.append(lab);
+    });
+    if (!sessions.length) box.textContent = "No surveys yet.";
+  }
+  $$('.seg[data-name="scope"] button').forEach(b => b.addEventListener("click", () => setTimeout(renderScopeList, 0)));
+
+  $("#btn-export").addEventListener("click", async () => {
+    const scope = exportScope(), t = ticks(), btn = $("#btn-export");
+    if (!t.length) return;
+    if (scope.kind === "current" && !state.session) { toast("Open a survey first", true); return; }
+    if (scope.kind === "choose" && !scope.ids.length) { toast("Tick at least one survey", true); return; }
+    const onlyBackup = t.length === 1 && t[0] === "backup";
+    if (onlyBackup) { await makeBackup(btn); renderExportButton(); return; }
+    const needsZip = t.some(k => ["photos", "dwc", "backup"].includes(k)) || t.length > 1;
+    if (needsZip && typeof JSZip === "undefined") { toast("Zip downloads need a connection the first time. Tick just one table for now.", true); return; }
     btn.disabled = true; btn.textContent = "Preparing…";
     try {
       const out = await gather(scope);
-      if (!out.rows && !out.plans.length && !out.fixed.length) { toast("Nothing to export yet", true); return; }
-      const zip = new JSZip();
-      zip.file(out.base + "_quadrats.csv", out.csv);
-      zip.file(out.base + "_species.csv", out.spCsv);
-      if (out.ptCsv) zip.file(out.base + "_random_points.csv", out.ptCsv);
-      if (out.fxCsv) zip.file(out.base + "_fixed_points.csv", out.fxCsv);
-      if (out.ptCsv || out.fxCsv) zip.file(out.base + "_map.geojson", buildGeoJSON(out.mapItems, out.plans, out.fixed));
-      out.tplFiles.forEach(f => zip.file(f.name, f.data));
-      const folder = zip.folder("photos");
-      for (const p of out.photoFiles) folder.file(p.name, p.meta ? await withPhotoMeta(p.blob, p.meta) : p.blob);
-      const blob = await zip.generateAsync({ type: "blob" });
-      await saveFile(out.base + ".zip", blob);
+      const hasData = out.rows || out.plans.length || out.fixed.length;
+      if (!hasData && !t.includes("backup")) { toast("Nothing to export yet", true); return; }
+      const mapOk = () => { const n = located(out.mapItems).length; return n || out.plans.length || out.fixed.length; };
+      const mapNote = () => { const missing = out.mapItems.length - located(out.mapItems).length;
+        if (missing) toast(missing + (missing === 1 ? " quadrat has" : " quadrats have") + " no location and " + (missing === 1 ? "was" : "were") + " left off the map", true); };
+      // One table or one map file on its own: download it as it is.
+      if (t.length === 1 && t[0] !== "photos" && t[0] !== "dwc") {
+        if (!out.rows && (t[0] === "quadrats" || t[0] === "species")) { toast("Nothing to export yet", true); return; }
+        if (t[0] === "quadrats") await saveFile(out.base + "_quadrats.csv", out.csv);
+        else if (t[0] === "species") await saveFile(out.base + "_species.csv", out.spCsv);
+        else { if (!mapOk()) { toast("None of these quadrats has a location, so there's nothing to map", true); return; }
+          if (t[0] === "geojson") await saveFile(out.base + "_map.geojson", buildGeoJSON(out.mapItems, out.plans, out.fixed));
+          else await saveFile(out.base + "_map.kml", buildKML(out.mapItems, "QuadratNotes: " + out.base, out.plans, out.fixed));
+          mapNote(); }
+        return;
+      }
+      let dwcOut = null;
+      if (t.includes("dwc")) {
+        await put("meta", { key: "dwcCreator", value: $("#dwc-creator").value.trim() });
+        dwcOut = await buildDwc(scope);
+        if (!dwcOut && t.length === 1) { toast(scopeSessions(scope, await all("sessions")).every(x => x.example) ? "The example survey is made-up data, so it isn't put into Darwin Core files." : "Nothing to export yet", true); return; }
+      }
+      const dwcZip = async () => { const z = new JSZip(); Object.entries(dwcOut.files).forEach(([n, c]) => z.file(n, c)); return z.generateAsync({ type: "blob" }); };
+      if (t.length === 1 && t[0] === "dwc") {
+        await saveFile(out.base + "_darwin-core.zip", await dwcZip());
+      } else {
+        const zip = new JSZip(), inside = [];
+        if (t.includes("quadrats") && out.rows) {
+          zip.file(out.base + "_quadrats.csv", out.csv); inside.push("quadrats table");
+          if (out.ptCsv) zip.file(out.base + "_random_points.csv", out.ptCsv);
+          if (out.fxCsv) zip.file(out.base + "_fixed_points.csv", out.fxCsv);
+          out.tplFiles.forEach(f => zip.file(f.name, f.data));
+        }
+        if (t.includes("species") && out.rows) { zip.file(out.base + "_species.csv", out.spCsv); inside.push("species table"); }
+        if (t.includes("photos") && out.photoFiles.length) {
+          const folder = zip.folder("photos");
+          for (const p of out.photoFiles) folder.file(p.name, p.meta ? await withPhotoMeta(p.blob, p.meta) : p.blob);
+          inside.push(out.photoFiles.length + (out.photoFiles.length === 1 ? " photo" : " photos"));
+        }
+        if ((t.includes("geojson") || t.includes("kml")) && mapOk()) {
+          if (t.includes("geojson")) zip.file(out.base + "_map.geojson", buildGeoJSON(out.mapItems, out.plans, out.fixed));
+          if (t.includes("kml")) zip.file(out.base + "_map.kml", buildKML(out.mapItems, "QuadratNotes: " + out.base, out.plans, out.fixed));
+          inside.push("map files"); mapNote();
+        }
+        if (dwcOut) { zip.file(out.base + "_darwin-core.zip", await dwcZip()); inside.push("OBIS / GBIF archive"); }
+        let started = null;
+        if (t.includes("backup")) { started = await addBackup(zip, "backup/"); if (started) inside.push("backup"); }
+        if (!inside.length) { toast("Nothing to export yet", true); return; }
+        const ok = await saveFile(out.base + ".zip", await zip.generateAsync({ type: "blob" }));
+        if (ok && started) { await put("meta", { key: "lastBackup", value: started }); renderBackupStatus(); }
+      }
+      if (dwcOut && dwcOut.taxa && dwcOut.lookedUp < dwcOut.taxa) toast("Saved. " + (dwcOut.taxa - dwcOut.lookedUp) + " of " + dwcOut.taxa + " official species IDs couldn't be looked up (no signal?), so those records use names only.", true);
+    } catch (e) {
+      toast("The download couldn't be made" + (e && e.message ? ": " + e.message : ""), true);
     } finally {
-      btn.disabled = false; btn.textContent = "Download data and photos (.zip)";
+      btn.disabled = false; renderExportButton();
     }
   });
+  renderExportButton();
 
   async function renderExport() {
     const line = $("#storage-line");
@@ -4431,7 +4573,8 @@ const APP_CONFIG = {
       }
     } catch (e) {}
     line.textContent = text;
-    if (!state.session) setSeg("scope", "all");
+    if (!state.session && getSeg("scope") === "current") setSeg("scope", "all");
+    renderScopeList();
     renderBackupStatus();
     renderShareList();
   }
@@ -4734,8 +4877,7 @@ const APP_CONFIG = {
     if (!plan.map) {
       $("#plan-map").textContent = "";
       plan.map = L.map("plan-map", { zoomControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(plan.map);
+      addBaseMap(plan.map);
       plan.layers = L.layerGroup().addTo(plan.map);
       const Locate = L.Control.extend({ options: { position: "topleft" }, onAdd() {
         const div = L.DomUtil.create("div", "leaflet-bar");
@@ -4776,8 +4918,8 @@ const APP_CONFIG = {
     const sp = plan.viewing ? planOf() : null;
     const corners = sp ? sp.corners : plan.corners;
     const pts = sp ? sp.points : plan.points;
-    if (corners.length >= 3) L.polygon(corners, { color: "#2D6A4F", weight: 3, fillOpacity: 0.12, interactive: false }).addTo(g);
-    else if (corners.length === 2) L.polyline(corners, { color: "#2D6A4F", weight: 3, interactive: false }).addTo(g);
+    if (corners.length >= 3) L.polygon(corners, { color: "#2D6A4F", weight: 3, className: "plan-line", fillOpacity: 0.12, interactive: false }).addTo(g);
+    else if (corners.length === 2) L.polyline(corners, { color: "#2D6A4F", weight: 3, className: "plan-line", interactive: false }).addTo(g);
     if (!sp) corners.forEach(c => L.circleMarker(c, { radius: 6, color: "#17242C", weight: 2, fillColor: "#FFFBE6", fillOpacity: 1, interactive: false }).addTo(g));
     const target = sp ? currentTarget() : null;
     (pts || []).forEach(t => {
@@ -4926,8 +5068,7 @@ const APP_CONFIG = {
     if (!fx.map) {
       $("#fx-map").textContent = "";
       fx.map = L.map("fx-map", { zoomControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(fx.map);
+      addBaseMap(fx.map);
       fx.layers = L.layerGroup().addTo(fx.map);
       fx.map.on("click", async e => {
         if (!$("#fx-tap").checked) return;
@@ -5516,6 +5657,12 @@ const APP_CONFIG = {
     const opt = $('.seg[data-name="habitat"] button[data-value="' + h + '"]'); if (opt) opt.classList.add("hidden");
   });
   setSurveyHabitat("seagrass");
+  // Pools: seagrass, rocky shore and saltmarsh quadrats record whether a pool or standing water is in the
+  // quadrat: none, part of it, or the whole quadrat. Rocky records from before 0.25.0 had a yes/no "in a rock pool".
+  const POOL_HABS = ["seagrass", "rocky", "saltmarsh"];
+  const hasPoolField = () => POOL_HABS.includes(habitatOf(state.session));
+  const poolOf = q => q.pool === "none" || q.pool === "part" || q.pool === "whole" ? q.pool : q.rockPool === true ? "whole" : q.rockPool === false ? "none" : null;
+  const POOL_TEXT = { none: "none", part: "part of quadrat", whole: "whole quadrat" };
   function renderHabitatForm() {
     const h = habitatOf(state.session);
     $("#seagrass-form").classList.toggle("hidden", h !== "seagrass");
@@ -5523,6 +5670,8 @@ const APP_CONFIG = {
     $("#salt-form").classList.toggle("hidden", h !== "saltmarsh");
     $("#mud-form").classList.toggle("hidden", h !== "mudflat");
     $("#custom-form").classList.toggle("hidden", h !== "custom");
+    $("#pool-field").classList.toggle("hidden", !hasPoolField());
+    $("#pool-label").textContent = h === "rocky" ? "Rock pool or standing water" : "Pool or standing water";
     $('label[for="f-notes"] .hint').textContent = h === "custom" ? "anything else worth noting" : h === "mudflat" ? "birds feeding, shellfish, debris" : h === "rocky" ? "other species, rock pool details, damage" : h === "saltmarsh" ? "creeks, pans, erosion, damage" : "fauna, burrows, damage";
   }
   // Generic expanding info panels
@@ -5735,7 +5884,7 @@ const APP_CONFIG = {
       state.rk.sel = new Map(); state.rk.custom = []; state.rk.more = false;
       setSeg("zone", null); setSeg("substrate", null);
     }
-    $("#f-hcd").value = ""; $("#f-bare").value = ""; $("#f-pool").checked = false;
+    $("#f-hcd").value = ""; $("#f-bare").value = ""; 
     $("#rk-other-wrap").classList.add("hidden");
     renderRockyPicker(); renderRockyRows();
   }
@@ -5747,7 +5896,7 @@ const APP_CONFIG = {
     });
     setSeg("zone", q.zone || null); setSeg("substrate", q.substrate || null);
     state.rk.bareCells = q.bareCells || null;
-    $("#f-hcd").value = q.heightCD ?? ""; $("#f-bare").value = q.bare ?? ""; $("#f-pool").checked = !!q.rockPool;
+    $("#f-hcd").value = q.heightCD ?? ""; $("#f-bare").value = q.bare ?? ""; 
     renderRockyPicker(); renderRockyRows();
   }
   const isPresent = t => t.kind === "presence" ? !!t.present : t.kind === "scale" ? !!t.cls : (t.kind === "count" ? (t.count || 0) : (t.cover || 0)) > 0;
@@ -5760,7 +5909,7 @@ const APP_CONFIG = {
       ...(t.kind === "count" && t.value ? subFields(t.frac, state.session.quadratAreaM2) : {}) }));
     const sums = rockySums();
     return { habitat: "rocky", taxa, species: taxa.filter(isPresent).map(t => t.name), cover: null,
-      zone: getSeg("zone"), heightCD: num($("#f-hcd").value), substrate: getSeg("substrate"), rockPool: $("#f-pool").checked,
+      zone: getSeg("zone"), heightCD: num($("#f-hcd").value), substrate: getSeg("substrate"),
       bare: num($("#f-bare").value), bareCells: state.rk.bareCells ? state.rk.bareCells.slice().sort((a, b) => a - b) : null, canopyTotal: sums.canopy, underTotal: sums.under };
   }
 
@@ -6740,7 +6889,7 @@ const APP_CONFIG = {
           .concat(counts.map(([name, n]) => ({ name, kind: "count", cells: null, layer: null, cover: null, count: n })));
         const sum = a => a.reduce((x, [, c]) => x + c, 0);
         return { habitat: "rocky", taxa, species: taxa.map(t => t.name), cover: null, zone, heightCD: hcd, substrate: sub,
-          rockPool: false, bare, bareCells: null, canopyTotal: sum(canopy), underTotal: sum(under) + bare,
+          pool: "none", bare, bareCells: null, canopyTotal: sum(canopy), underTotal: sum(under) + bare,
           notes: i === 3 ? "Knotted wrack on sheltered boulders." : i === 9 ? "Kelp at the bottom of a big spring tide." : "" };
       }
     },

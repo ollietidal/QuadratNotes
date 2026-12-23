@@ -136,6 +136,8 @@ without permission. If you fork the project, please use a different name and ico
 - `leaflet/`: Leaflet 1.9.4 (https://leafletjs.com), BSD 2-Clause licence (see `leaflet/LICENSE.txt`).
 - Map tiles: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL, loaded from
   tile.openstreetmap.org under the OSM Foundation tile usage policy; the app does not store them for offline use.
+- Satellite imagery: Esri World Imagery (© Esri, Maxar, Earthstar Geographics and the GIS User Community),
+  loaded from server.arcgisonline.com with Esri's attribution shown on the map; not stored for offline use.
 - Point-in-polygon test after PNPOLY by W. Randolph Franklin (MIT-style licence); Mulberry32
   random number generator by Tommy Ettinger (public domain).
 - Atkinson Hyperlegible, Barlow Condensed and Nunito fonts: SIL Open Font License 1.1 (see `fonts/`).

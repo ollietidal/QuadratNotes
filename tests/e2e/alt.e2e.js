@@ -27,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(300);
   await page.click("#btn-zero"); await page.click("#btn-save"); await sleep(400);
   await page.click('.tabs button[data-tab="export"]');
-  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#btn-csv")]);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats"]).then(() => page.click("#btn-export"))]);
   await dl.saveAs(OUT + "/alt.csv");
   console.log("errors:", errs.length ? errs : "none"); await b.close(); srv.close();
 })();

@@ -33,7 +33,7 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log((ok ? "  ok 
   const stored = await page.evaluate(() => new Promise(res => { const r = indexedDB.open("quadrat-notebook"); r.onsuccess = () => { const t = r.result.transaction("sessions").objectStore("sessions").getAll(); t.onsuccess = () => res(t.result[0]); }; }));
   check("survey stores shape, diameter and area", stored.quadratShape === "circle" && stored.quadratDiameterCm === 56.4 && Math.abs(stored.quadratAreaM2 - 0.2498) < 0.0002 && !stored.quadratSideCm, JSON.stringify({ s: stored.quadratShape, d: stored.quadratDiameterCm, a: stored.quadratAreaM2, side: stored.quadratSideCm }));
   await page.click('.tabs button[data-tab="export"]'); await sleep(500);
-  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), page.click("#btn-csv")]);
+  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), page.$$eval("#export-ticks input", (els, v) => els.forEach(i => { i.checked = v.includes(i.value); }), ["quadrats"]).then(() => page.click("#btn-export"))]);
   let head = [], row = [];
   const parse = line => { const out = []; let cur = "", q = false;
     for (const ch of line) { if (q) { if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch; }
