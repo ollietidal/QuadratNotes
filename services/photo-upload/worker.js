@@ -171,6 +171,155 @@ async function stats(env, c) {
   return json(counts, 200, c.headers);
 }
 
+
+// ---------- Private review page (/review) ----------
+// Only works once a secret named REVIEW_KEY is set in Cloudflare. The page itself holds no data: it asks for the
+// key once (kept on that device), then lists, shows, downloads, moves and deletes photos through /review/api/*.
+const FOLDERS = ["pending", "quarantine", "unchecked"];
+function sameKey(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || !a || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const authed = (req, env) => !!env.REVIEW_KEY && sameKey((req.headers.get("Authorization") || "").replace(/^Bearer /, ""), env.REVIEW_KEY);
+const PRIVATE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" };
+const rjson = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...PRIVATE } });
+// A photo's base key looks like pending/2026-12-29/<uuid>; nothing else may be touched through the page.
+const okBase = k => typeof k === "string" && /^(pending|quarantine|unchecked)\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}$/.test(k);
+
+async function reviewApi(req, env, url) {
+  if (!env.REVIEW_KEY) return rjson({ error: "not found" }, 404);
+  if (!authed(req, env)) return rjson({ error: "wrong key" }, 401);
+  const op = url.pathname.slice("/review/api/".length);
+  if (op === "list" && req.method === "GET") {
+    const folder = url.searchParams.get("folder");
+    if (!FOLDERS.includes(folder)) return rjson({ error: "folder" }, 400);
+    const items = []; let cursor;
+    do {
+      const page = await env.PHOTOS.list({ prefix: folder + "/", cursor, limit: 1000 });
+      page.objects.forEach(o => { if (o.key.endsWith(".jpg")) items.push({ key: o.key.slice(0, -4), size: o.size, uploaded: o.uploaded }); });
+      cursor = page.truncated ? page.cursor : null;
+    } while (cursor && items.length < 2000);
+    items.sort((a, b) => String(b.uploaded).localeCompare(String(a.uploaded)));
+    const shown = items.slice(0, 300);
+    await Promise.all(shown.map(async it => { const j = await env.PHOTOS.get(it.key + ".json");
+      if (j) { try { it.meta = JSON.parse(await j.text()); } catch (e) {} } }));
+    return rjson({ folder, total: items.length, items: shown });
+  }
+  if (op === "photo" && req.method === "GET") {
+    const k = url.searchParams.get("key");
+    if (!okBase(k)) return rjson({ error: "key" }, 400);
+    const obj = await env.PHOTOS.get(k + (url.searchParams.get("json") ? ".json" : ".jpg"));
+    if (!obj) return rjson({ error: "gone" }, 404);
+    return new Response(obj.body, { headers: { "Content-Type": url.searchParams.get("json") ? "application/json" : "image/jpeg", ...PRIVATE } });
+  }
+  if ((op === "delete" || op === "move") && req.method === "POST") {
+    let body; try { body = await req.json(); } catch (e) { return rjson({ error: "body" }, 400); }
+    const keys = Array.isArray(body.keys) ? body.keys.filter(okBase).slice(0, 500) : [];
+    if (op === "delete") { await env.PHOTOS.delete(keys.flatMap(k => [k + ".jpg", k + ".json"])); return rjson({ ok: true, done: keys.length }); }
+    const to = body.to; if (!FOLDERS.includes(to)) return rjson({ error: "folder" }, 400);
+    let done = 0;
+    for (const k of keys) {
+      const nk = to + k.slice(k.indexOf("/"));
+      if (nk === k) continue;
+      const [jpg, js] = await Promise.all([env.PHOTOS.get(k + ".jpg"), env.PHOTOS.get(k + ".json")]);
+      if (!jpg) continue;
+      await env.PHOTOS.put(nk + ".jpg", await jpg.arrayBuffer(), { httpMetadata: { contentType: "image/jpeg" } });
+      if (js) { let m = {}; try { m = JSON.parse(await js.text()); } catch (e) {}
+        m.movedBy = "review"; m.movedAt = new Date().toISOString();
+        await env.PHOTOS.put(nk + ".json", JSON.stringify(m, null, 1), { httpMetadata: { contentType: "application/json" } }); }
+      await env.PHOTOS.delete([k + ".jpg", k + ".json"]); done++;
+    }
+    return rjson({ ok: true, done });
+  }
+  return rjson({ error: "not found" }, 404);
+}
+
+const REVIEW_HTML = `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>QuadratNotes photo inbox</title>
+<style>
+:root{--ink:#10181B;--muted:#5b6770;--line:#d9d2b8;--bg:#F7F1DC;--card:#fffdf5;--green:#2D6A4F;--red:#9b2c2c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px 14px;z-index:2}
+h1{font-size:1.15rem;margin:0 0 8px}.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:20px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}button.go{background:var(--green);border-color:var(--green);color:#fff}
+button.bad{border-color:var(--red);color:var(--red)}button:disabled{opacity:.45;cursor:default}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.muted{color:var(--muted);font-size:.9rem}
+main{padding:12px 14px 40px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+.card.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#e7e0c6;cursor:pointer}
+.card .info{padding:6px 8px;font-size:.8rem}.card label{position:absolute;top:6px;left:6px;background:#fff;border-radius:6px;padding:4px}
+.card input{width:22px;height:22px;margin:0;accent-color:var(--green)}
+#login{max-width:420px;margin:40px auto;padding:0 14px}#login input{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:8px;margin:8px 0}
+dialog{max-width:min(96vw,900px);border:2px solid var(--ink);border-radius:12px;padding:10px}dialog img{max-width:100%;max-height:70vh;display:block;margin:auto}
+dialog pre{white-space:pre-wrap;font-size:.8rem;max-height:30vh;overflow:auto;background:#f3eedb;padding:8px;border-radius:6px}
+</style></head><body>
+<div id="login" hidden><h1>QuadratNotes photo inbox</h1><p class="muted">Enter the review key you set in Cloudflare (REVIEW_KEY). It's kept on this device only.</p>
+<input id="key" type="password" autocomplete="current-password" aria-label="Review key"><button class="go" id="enter">Open inbox</button><p id="lerr" class="muted"></p></div>
+<div id="app" hidden><header><h1>Photo inbox</h1>
+<div class="tabs" role="group" aria-label="Folder"><button data-f="pending" aria-pressed="true">Pending</button><button data-f="quarantine" aria-pressed="false">Quarantine</button><button data-f="unchecked" aria-pressed="false">Unchecked</button></div>
+<div class="bar"><button id="all">Select all</button><button class="go" id="dl" disabled>Download</button><button id="keep" disabled>Move to pending</button><button class="bad" id="del" disabled>Delete</button><button id="out">Forget key</button></div>
+<div class="bar muted" id="status"></div></header><main><div class="grid" id="grid"></div></main></div>
+<dialog id="big"><img id="bigimg" alt=""><pre id="bigmeta"></pre><button id="close">Close</button></dialog>
+<script>
+(()=>{const $=s=>document.querySelector(s);let KEY="";try{KEY=localStorage.getItem("qn-review-key")||""}catch(e){}
+let folder="pending",items=[],sel=new Set(),urls=[];
+const api=(p,o={})=>fetch("/review/api/"+p,{...o,headers:{...(o.headers||{}),Authorization:"Bearer "+KEY}});
+const status=t=>{$("#status").textContent=t};
+function showLogin(m){$("#app").hidden=true;$("#login").hidden=false;$("#lerr").textContent=m||"";$("#key").focus()}
+$("#enter").onclick=async()=>{KEY=$("#key").value.trim();const r=await api("list?folder=pending");if(r.status===401){showLogin("That key didn't work.");return}
+try{localStorage.setItem("qn-review-key",KEY)}catch(e){}start()};
+$("#key").addEventListener("keydown",e=>{if(e.key==="Enter")$("#enter").click()});
+$("#out").onclick=()=>{try{localStorage.removeItem("qn-review-key")}catch(e){}KEY="";showLogin()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{folder=b.dataset.f;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));load()});
+function buttons(){const n=sel.size;$("#dl").disabled=!n;$("#del").disabled=!n;$("#keep").disabled=!n||folder==="pending";
+$("#dl").textContent=n?"Download "+n+" (zip)":"Download";$("#all").textContent=n&&n===items.length?"Select none":"Select all"}
+async function load(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];sel.clear();$("#grid").innerHTML="";status("Loading…");
+const r=await api("list?folder="+folder);if(r.status===401){showLogin("Key no longer accepted.");return}
+const d=await r.json();items=d.items||[];status(d.total?d.total+" photo"+(d.total===1?"":"s")+(d.total>items.length?" (newest "+items.length+" shown)":""):"Nothing here.");
+items.forEach(it=>{const c=document.createElement("div");c.className="card";const m=it.meta||{};
+const lab=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.setAttribute("aria-label","Select photo");lab.append(cb);
+const img=document.createElement("img");img.alt="Shared quadrat photo";img.loading="lazy";
+const info=document.createElement("div");info.className="info";
+info.textContent=[m.habitat,(m.seagrassCover!=null?m.seagrassCover+"% seagrass":m.bare!=null?m.bare+"% bare":""),(m.taxa||[]).length?(m.taxa.length+" species"):"",String(it.uploaded||"").slice(0,10),m.imageCheck&&m.imageCheck!=="yes"?"check: "+m.imageCheck:""].filter(Boolean).join(" · ");
+cb.onchange=()=>{cb.checked?sel.add(it.key):sel.delete(it.key);c.classList.toggle("sel",cb.checked);buttons()};
+img.onclick=()=>{$("#bigimg").src=img.src;$("#bigmeta").textContent=JSON.stringify(m,null,1);$("#big").showModal()};
+c.append(lab,img,info);$("#grid").append(c);it._cb=cb;
+api("photo?key="+encodeURIComponent(it.key)).then(r=>r.ok?r.blob():null).then(b=>{if(b){const u=URL.createObjectURL(b);urls.push(u);img.src=u}})});buttons()}
+$("#all").onclick=()=>{const on=!(sel.size&&sel.size===items.length);items.forEach(it=>{it._cb.checked=on;it._cb.onchange()})};
+$("#close").onclick=()=>$("#big").close();
+async function post(op,extra){const keys=[...sel];const r=await api(op,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({keys,...extra})});return r.ok?(await r.json()).done:0}
+$("#del").onclick=async()=>{if(!confirm("Delete "+sel.size+" photo(s) and their details from Cloudflare? This can't be undone."))return;status("Deleting…");const n=await post("delete");status(n+" deleted.");load()};
+$("#keep").onclick=async()=>{status("Moving…");const n=await post("move",{to:"pending"});status(n+" moved to pending.");load()};
+// Zip without compression (photos are already compressed): CRC-32 + local headers + central directory.
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+for(const f of files){const name=enc.encode(f.name),d=f.data,c=crc(d);const h=new DataView(new ArrayBuffer(30));
+h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,name.length,true);
+parts.push(new Uint8Array(h.buffer),name,d);const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);
+e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,name.length,true);e.setUint32(42,off,true);cd.push(new Uint8Array(e.buffer),name);off+=30+name.length+d.length}
+const cdLen=cd.reduce((a,b)=>a+b.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdLen,true);end.setUint32(16,off,true);
+return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type:"application/zip"})}
+$("#dl").onclick=async()=>{const keys=[...sel],files=[];let i=0;
+for(const k of keys){status("Fetching "+(++i)+" of "+keys.length+"…");const base=k.split("/").slice(1).join("_");
+const [j,p]=await Promise.all([api("photo?json=1&key="+encodeURIComponent(k)),api("photo?key="+encodeURIComponent(k))]);
+if(p.ok)files.push({name:folder+"/"+base+".jpg",data:new Uint8Array(await p.arrayBuffer())});if(j.ok)files.push({name:folder+"/"+base+".json",data:new Uint8Array(await j.arrayBuffer())})}
+const a=document.createElement("a");a.href=URL.createObjectURL(zip(files));a.download="quadratnotes-photos_"+folder+"_"+new Date().toISOString().slice(0,10)+".zip";document.body.append(a);a.click();a.remove();
+status("Downloaded "+keys.length+". Once it's safely on your computer, you can Delete them here.")};
+async function start(){$("#login").hidden=true;$("#app").hidden=false;load()}
+KEY?start():showLogin()})();
+</script></body></html>`;
+
+function reviewPage(env) {
+  if (!env.REVIEW_KEY) return new Response("Not found", { status: 404 });
+  return new Response(REVIEW_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", ...PRIVATE,
+    "Content-Security-Policy": "default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'" } });
+}
+
 export default {
   async fetch(req, env) {
     const c = cors(req, env);
@@ -178,6 +327,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: c.headers });
     if (url.pathname === "/upload" && req.method === "POST") return upload(req, env, c);
     if (url.pathname === "/stats" && req.method === "GET") return stats(env, c);
+    if (url.pathname === "/review" && req.method === "GET") return reviewPage(env);
+    if (url.pathname.startsWith("/review/api/")) return reviewApi(req, env, url);
     return json({ error: "not found" }, 404, c.headers);
   }
 };

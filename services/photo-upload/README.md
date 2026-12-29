@@ -37,6 +37,19 @@ Cost: Cloudflare's free tier (Workers 100,000 requests a day; R2 10 GB of storag
 
 (Alternative for later: `npx wrangler deploy` from this folder uses `wrangler.toml`.)
 
+### Photo inbox page (review without the Cloudflare dashboard)
+
+Open `https://quadratnotes-photos.quadratnotes.workers.dev/review` on your phone or Mac. It shows
+pending / quarantine / unchecked photos as thumbnails; tap one for full size and its details. Tick
+photos to **Download** them as one zip (photo + .json), **Move to pending** (a good photo wrongly
+quarantined) or **Delete** them. Workflow: download, check the zip is safely on your computer, then
+delete them here.
+
+Setup, once: Worker → Settings → Variables and Secrets → Add → type **Secret**, name `REVIEW_KEY`,
+value a long password (20+ characters; let your password manager make one) → Deploy. The page asks
+for it once per device and keeps it there ("Forget key" removes it). Without `REVIEW_KEY` the page
+doesn't exist (404). The page can only touch photos in those three folders, never `counts.json`.
+
 ### Safety settings (added in app 0.25.0)
 
 These are in the Worker code; two need switching on in Cloudflare.
