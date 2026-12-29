@@ -5,6 +5,18 @@ contents) is marked **Export change**, so analysis scripts can be checked. Expor
 [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md). Released versions are archived on Zenodo:
 [10.5281/zenodo.24295028](https://doi.org/10.5281/zenodo.24295028).
 
+## 0.26.0 (29 December 2026)
+
+- **Species icons and groups:** every species button now has a small original line icon for its group, and the
+  lists are grouped under them so they're easier to scan. Rocky shore: brown seaweeds; red and green seaweeds;
+  lichens; barnacles; mussels and oysters; tube worms, sponges and sea squirts; limpets and chitons; topshells,
+  periwinkles and whelks; anemones, crabs, urchins and starfish (each heading says % cover or counts).
+  Saltmarsh: glassworts and seablites; grasses; rushes, sedges and arrowgrass; flowering herbs; shrubby plants;
+  algae. Seagrass: strap, paddle or thread leaf by genus. On screen only: stored data and exports are unchanged.
+- Photo service: private photo inbox page (`/review`, behind a REVIEW_KEY secret) to look through, download,
+  move and delete shared photos without the Cloudflare dashboard; the image check now tries each image format
+  and records why it failed.
+
 ## 0.25.0 (23 December 2026)
 
 Fixes from the first full field test (rocky shore).
