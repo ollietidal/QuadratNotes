@@ -37,25 +37,39 @@ function toBase64(bytes) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 }
-// Returns "yes", "no" or "error". Without an AI binding the check is off and returns null.
+// Returns { verdict: "yes" | "no" | "error", error? }, or null when there is no AI binding (check off).
+// Cloudflare's docs don't pin down how the image must be passed, so the common forms are tried in turn;
+// the error text (Cloudflare's, never anything from the photo) is kept so a failure can be diagnosed.
 async function imageCheck(env, bytes) {
   if (!env.AI || typeof env.AI.run !== "function") return null;
-  const ask = () => env.AI.run(VISION_MODEL, {
-    messages: [{ role: "user", content: CHECK_PROMPT }],
-    image: "data:image/jpeg;base64," + toBase64(bytes), max_tokens: 3, temperature: 0
-  });
-  try {
-    let out;
-    try { out = await ask(); }
-    catch (e) {
-      // The model needs Meta's licence accepted once per account by sending "agree"; then try again.
-      if (!/agree/i.test(String(e && e.message))) throw e;
-      await env.AI.run(VISION_MODEL, { prompt: "agree" });
-      out = await ask();
+  const b64 = toBase64(bytes);
+  const shapes = [
+    { prompt: CHECK_PROMPT, image: Array.from(bytes), max_tokens: 3 },
+    { messages: [{ role: "user", content: CHECK_PROMPT }], image: Array.from(bytes), max_tokens: 3 },
+    { messages: [{ role: "user", content: CHECK_PROMPT }], image: b64, max_tokens: 3 },
+    { messages: [{ role: "user", content: CHECK_PROMPT }], image: "data:image/jpeg;base64," + b64, max_tokens: 3 }
+  ];
+  const errors = [];
+  let agreed = false;
+  for (let k = 0; k < shapes.length; k++) {
+    try {
+      const out = await env.AI.run(VISION_MODEL, shapes[k]);
+      const word = String((out && (out.response ?? out.description ?? (out.result && out.result.response))) || "").trim().toLowerCase();
+      if (word.startsWith("yes")) return { verdict: "yes", form: k };
+      if (word.startsWith("no")) return { verdict: "no", form: k };
+      errors.push(k + ": answer " + JSON.stringify(word.slice(0, 40)));
+    } catch (e) {
+      const msg = String((e && e.message) || e).slice(0, 200);
+      // The model needs Meta's licence accepted once per account by sending "agree"; then try this form again.
+      if (!agreed && /agree/i.test(msg)) {
+        agreed = true;
+        try { await env.AI.run(VISION_MODEL, { prompt: "agree" }); } catch (e2) { errors.push("agree: " + String((e2 && e2.message) || e2).slice(0, 120)); }
+        k--; continue;
+      }
+      errors.push(k + ": " + msg);
     }
-    const word = String((out && (out.response ?? out.result?.response)) || "").trim().toLowerCase();
-    return word.startsWith("yes") ? "yes" : word.startsWith("no") ? "no" : "error";
-  } catch (e) { return "error"; }
+  }
+  return { verdict: "error", error: errors.join(" | ").slice(0, 900) };
 }
 
 function cors(req, env) {
@@ -128,11 +142,12 @@ async function upload(req, env, c) {
   if (!(await underDailyCap(env, day))) return json({ error: "daily limit" }, 429, c.headers);
   const bytes = new Uint8Array(await photo.arrayBuffer());
   const check = await imageCheck(env, bytes);
-  const folder = check === "no" ? "quarantine" : check === "error" ? "unchecked" : "pending";
+  const verdict = check ? check.verdict : null;
+  const folder = verdict === "no" ? "quarantine" : verdict === "error" ? "unchecked" : "pending";
   const id = crypto.randomUUID();
   const key = `${folder}/${day}/${id}`;
   await env.PHOTOS.put(key + ".jpg", bytes, { httpMetadata: { contentType: "image/jpeg" } });
-  await env.PHOTOS.put(key + ".json", JSON.stringify({ id, receivedAt: new Date().toISOString(), imageCheck: check === null ? "off" : check, ...meta }, null, 1), { httpMetadata: { contentType: "application/json" } });
+  await env.PHOTOS.put(key + ".json", JSON.stringify({ id, receivedAt: new Date().toISOString(), imageCheck: verdict === null ? "off" : verdict, ...(check && check.error ? { imageCheckError: check.error } : {}), ...(check && check.form !== undefined ? { imageCheckForm: check.form } : {}), ...meta }, null, 1), { httpMetadata: { contentType: "application/json" } });
   // Same answer whatever the check said, so the check can't be probed from outside.
   return json({ ok: true, id }, 201, c.headers);
 }

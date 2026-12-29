@@ -54,6 +54,9 @@ These are in the Worker code; two need switching on in Cloudflare.
    couldn't run (for example the free daily allowance of 10,000 "neurons" is used up) to
    `unchecked/`. The app gets the same answer either way. Without the binding, everything goes to
    `pending/` as before. It's a filter, not a guarantee: you still look at every photo.
+   Each photo's `.json` records `imageCheck` (yes / no / error / off); when the check couldn't run,
+   `imageCheckError` holds Cloudflare's error message (nothing from the photo) to help diagnose it.
+   Tested 29 Dec 2026: a sofa cushion went to `quarantine/`.
 4. **In the app:** only photos taken with the app's camera button, on a saved quadrat with
    cover or species recorded, can be shared. Photos picked from the phone's gallery can't.
 
